@@ -78,28 +78,26 @@ class FoodDistributionManager:
 
   // Business Operations
   def transferFood(fromBankId: String, toCenterId: String, foodId: String): Boolean =
-    for
+    val result = for
       foodBank <- getFoodBank(fromBankId)
       center <- getDistributionCenter(toCenterId)
       food <- foodBank.removeFood(foodId)
     yield center.receiveFood(food)
-    match
-      case Some(success) => success
-      case None => false
+
+    result.getOrElse(false)
 
   def distributeToFamily(centerId: String, beneficiaryId: String, foodId: String, quantity: Int): Boolean =
-    for
-      center <- getDistributionCenter(centerId)
-      beneficiary <- beneficiaries.find(_.id == beneficiaryId)
-      food <- getFood(foodId)
-    yield
-      if center.distributeFood(foodId, quantity, beneficiary.name) then
-        beneficiary.receiveFood(food, quantity)
-        true
-      else false
-    match
-    case Some(success) => success
-    case None => false
+    val centerOpt = getDistributionCenter(centerId)
+    val beneficiaryOpt = beneficiaries.find(_.id == beneficiaryId)
+    val foodOpt = getFood(foodId)
+
+    (centerOpt, beneficiaryOpt, foodOpt) match
+      case (Some(center), Some(beneficiary), Some(food)) =>
+        if center.distributeFood(foodId, quantity, beneficiary.name) then
+          beneficiary.receiveFood(food, quantity)
+          true
+        else false
+      case _ => false
 
   // Analytics and Reporting
   def getExpiringFoods(days: Int): List[Food] =
