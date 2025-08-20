@@ -18,6 +18,12 @@ abstract class Food(
   def getDescription: String = s"$name ($quantity $unit)"
   def getTotalCalories: Double = calories * quantity
 
+  // Add this method to check if food is expiring soon
+  def isExpiringSoon: Boolean = this match {
+    case p: PerishableFood => p.daysUntilExpiry <= 7 && !p.isExpired
+    case _ => false
+  }
+
   // Abstract method - polymorphism
   def getStorageRequirements: String
 
