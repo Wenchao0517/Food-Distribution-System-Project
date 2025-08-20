@@ -1,4 +1,3 @@
-
 // File: src/main/scala/Main.scala
 import com.fooddistribution.FoodDistributionApp
 

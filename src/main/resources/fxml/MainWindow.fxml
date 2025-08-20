@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fooddistribution.controller.MainController" stylesheets="@../css/styles.css">
+    <top>
+        <VBox alignment="CENTER" styleClass="header">
+            <children>
+                <Label styleClass="main-title" text="Food Distribution Management System" />
+                <Label styleClass="subtitle" text="Supporting UN Sustainable Development Goal 2: Zero Hunger" />
+            </children>
+            <padding>
+                <Insets bottom="10.0" left="20.0" right="20.0" top="20.0" />
+            </padding>
+        </VBox>
+    </top>
+    <left>
+        <VBox prefWidth="200.0" spacing="5.0" styleClass="sidebar">
+            <children>
+                <Label styleClass="nav-section-title" text="NAVIGATION">
+                    <VBox.margin>
+                        <Insets bottom="5.0" left="5.0" top="10.0" />
+                    </VBox.margin>
+                </Label>
+                <Button fx:id="dashboardButton" mnemonicParsing="false" onAction="#handleDashboard" prefHeight="35.0" prefWidth="180.0" styleClass="nav-button" text="Dashboard" />
+                <Button fx:id="foodManagementButton" mnemonicParsing="false" onAction="#handleFoodManagement" prefHeight="35.0" prefWidth="180.0" styleClass="nav-button" text="Food Management" />
+                <Button fx:id="distributionButton" mnemonicParsing="false" onAction="#handleDistribution" prefHeight="35.0" prefWidth="180.0" styleClass="nav-button" text="Distribution" />
+                <Button fx:id="reportsButton" mnemonicParsing="false" onAction="#handleReports" prefHeight="35.0" prefWidth="180.0" styleClass="nav-button" text="Reports &amp; Analytics" />
+
+                <Separator />
+
+                <Label styleClass="nav-section-title" text="QUICK STATS">
+                    <VBox.margin>
+                        <Insets bottom="5.0" left="5.0" top="10.0" />
+                    </VBox.margin>
+                </Label>
+
+                <!-- Quick Stats Label that your controller uses -->
+                <Label fx:id="quickStatsLabel" text="Items: 0 | Expiring Soon: 0" styleClass="stats-label" wrapText="true">
+                    <VBox.margin>
+                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                    </VBox.margin>
+                </Label>
+
+                <VBox spacing="8.0" styleClass="stats-panel">
+                    <children>
+                        <Label fx:id="foodBanksStatsLabel" styleClass="stats-label" text="Food Banks: 0" />
+                        <Label fx:id="centersStatsLabel" styleClass="stats-label" text="Distribution Centers: 0" />
+                        <Label fx:id="volunteersStatsLabel" styleClass="stats-label" text="Active Volunteers: 0" />
+                        <Label fx:id="beneficiariesStatsLabel" styleClass="stats-label" text="Beneficiaries: 0" />
+                    </children>
+                    <padding>
+                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                    </padding>
+                </VBox>
+
+                <!-- Spacer to push Exit button to bottom -->
+                <Region VBox.vgrow="ALWAYS" />
+
+                <!-- Exit Button -->
+                <Button fx:id="exitButton" maxWidth="Infinity" onAction="#handleExit" prefHeight="40.0" styleClass="nav-button" text="Exit" />
+            </children>
+            <padding>
+                <Insets bottom="20.0" left="10.0" right="10.0" top="20.0" />
+            </padding>
+        </VBox>
+    </left>
+    <center>
+        <AnchorPane fx:id="contentArea" styleClass="content-area">
+            <children>
+                <Label text="Welcome to Food Distribution System" AnchorPane.leftAnchor="20.0" AnchorPane.topAnchor="20.0" style="-fx-font-size: 24px; -fx-font-weight: bold;" />
+                <Label text="Select a section from the menu to get started." AnchorPane.leftAnchor="20.0" AnchorPane.topAnchor="60.0" style="-fx-font-size: 16px;" />
+            </children>
+        </AnchorPane>
+    </center>
+</BorderPane>

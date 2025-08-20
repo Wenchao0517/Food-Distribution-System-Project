@@ -1,0 +1,410 @@
+/* ===== MAIN LAYOUT STYLES ===== */
+.root {
+    -fx-font-family: "Arial";
+    -fx-background-color: #f4f4f4;
+}
+
+/* Header Styles */
+.header {
+    -fx-background-color: #2c3e50;
+    -fx-text-fill: white;
+}
+
+.main-title {
+    -fx-font-family: "Arial";
+    -fx-font-weight: bold;
+    -fx-font-size: 28px;
+    -fx-text-fill: white;
+}
+
+.subtitle {
+    -fx-font-family: "Arial";
+    -fx-font-size: 14px;
+    -fx-text-fill: #cccccc;
+}
+
+/* Sidebar Styles */
+.sidebar {
+    -fx-background-color: #34495e;
+}
+
+.nav-section-title {
+    -fx-font-family: "Arial";
+    -fx-font-weight: bold;
+    -fx-font-size: 10px;
+    -fx-text-fill: #cccccc;
+}
+
+.nav-button {
+    -fx-background-color: #3498db;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-cursor: hand;
+}
+
+.nav-button:hover {
+    -fx-background-color: #2980b9;
+}
+
+.nav-button:pressed {
+    -fx-background-color: #21618c;
+}
+
+.stats-panel {
+    -fx-background-color: transparent;
+}
+
+.stats-label {
+    -fx-font-family: "Arial";
+    -fx-font-size: 10px;
+    -fx-text-fill: white;
+}
+
+.content-area {
+    -fx-background-color: #f4f4f4;
+}
+
+/* ===== PAGE CONTENT STYLES ===== */
+.dashboard-content {
+    -fx-background-color: #f4f4f4;
+}
+
+.tab-content {
+    -fx-background-color: #ffffff;
+    -fx-padding: 20px;
+}
+
+.page-title {
+    -fx-font-family: "Arial";
+    -fx-font-weight: bold;
+    -fx-font-size: 24px;
+    -fx-text-fill: #34495e;
+}
+
+.section-title {
+    -fx-font-family: "Arial";
+    -fx-font-weight: bold;
+    -fx-font-size: 18px;
+    -fx-text-fill: #34495e;
+}
+
+.alerts-title {
+    -fx-font-family: "Arial";
+    -fx-font-weight: bold;
+    -fx-font-size: 18px;
+    -fx-text-fill: #c0392b;
+}
+
+.chart-title {
+    -fx-font-family: "Arial";
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-text-fill: #34495e;
+}
+
+.section-separator {
+    -fx-background-color: #bdc3c7;
+}
+
+/* ===== CARD STYLES ===== */
+.card {
+    -fx-background-radius: 8px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 5, 0, 0, 2);
+}
+
+.card-blue {
+    -fx-background-color: #3498db;
+}
+
+.card-green {
+    -fx-background-color: #27ae60;
+}
+
+.card-red {
+    -fx-background-color: #e74c3c;
+}
+
+.card-orange {
+    -fx-background-color: #f39c12;
+}
+
+.card-purple {
+    -fx-background-color: #9b59b6;
+}
+
+.card-teal {
+    -fx-background-color: #1abc9c;
+}
+
+.card-warning {
+    -fx-background-color: #e67e22;
+}
+
+.card-danger {
+    -fx-background-color: #c0392b;
+}
+
+.card-value {
+    -fx-font-family: "Arial";
+    -fx-font-weight: bold;
+    -fx-font-size: 32px;
+    -fx-text-fill: white;
+}
+
+.card-title {
+    -fx-font-family: "Arial";
+    -fx-font-size: 12px;
+    -fx-text-fill: white;
+    -fx-text-alignment: center;
+}
+
+/* Stats and Summary Cards */
+.stats-value {
+    -fx-font-family: "Arial";
+    -fx-font-weight: bold;
+    -fx-font-size: 18px;
+    -fx-text-fill: white;
+}
+
+.stats-title {
+    -fx-font-family: "Arial";
+    -fx-font-size: 10px;
+    -fx-text-fill: white;
+    -fx-text-alignment: center;
+}
+
+.summary-value {
+    -fx-font-family: "Arial";
+    -fx-font-weight: bold;
+    -fx-font-size: 20px;
+    -fx-text-fill: white;
+}
+
+.summary-title {
+    -fx-font-family: "Arial";
+    -fx-font-size: 10px;
+    -fx-text-fill: white;
+    -fx-text-alignment: center;
+}
+
+/* Nutrition Cards */
+.nutrition-value {
+    -fx-font-family: "Arial";
+    -fx-font-weight: bold;
+    -fx-font-size: 18px;
+    -fx-text-fill: white;
+}
+
+.nutrition-title {
+    -fx-font-family: "Arial";
+    -fx-font-size: 10px;
+    -fx-text-fill: white;
+    -fx-text-alignment: center;
+}
+
+.nutrition-value-small {
+    -fx-font-family: "Arial";
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-text-fill: white;
+}
+
+.nutrition-title-small {
+    -fx-font-family: "Arial";
+    -fx-font-size: 9px;
+    -fx-text-fill: white;
+    -fx-text-alignment: center;
+}
+
+/* ===== BUTTON STYLES ===== */
+.primary-button {
+    -fx-background-color: #27ae60;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-cursor: hand;
+    -fx-padding: 8px 16px;
+}
+
+.primary-button:hover {
+    -fx-background-color: #229954;
+}
+
+.primary-button:pressed {
+    -fx-background-color: #1e8449;
+}
+
+.secondary-button {
+    -fx-background-color: #95a5a6;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-cursor: hand;
+    -fx-padding: 8px 16px;
+}
+
+.secondary-button:hover {
+    -fx-background-color: #839192;
+}
+
+.action-button {
+    -fx-background-color: #3498db;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-cursor: hand;
+    -fx-padding: 8px 16px;
+}
+
+.action-button:hover {
+    -fx-background-color: #2980b9;
+}
+
+.danger-button {
+    -fx-background-color: #e74c3c;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-cursor: hand;
+    -fx-padding: 8px 16px;
+}
+
+.danger-button:hover {
+    -fx-background-color: #c0392b;
+}
+
+/* ===== TABLE STYLES ===== */
+.data-table {
+    -fx-background-color: white;
+    -fx-border-color: #bdc3c7;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+}
+
+.data-table .column-header {
+    -fx-background-color: #ecf0f1;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2c3e50;
+}
+
+.data-table .table-row-cell:selected {
+    -fx-background-color: #3498db;
+    -fx-text-fill: white;
+}
+
+.data-table .table-row-cell:hover {
+    -fx-background-color: #ecf0f1;
+}
+
+/* ===== FORM STYLES ===== */
+.form-grid {
+    -fx-background-color: white;
+    -fx-padding: 20px;
+    -fx-border-color: #bdc3c7;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+}
+
+.filter-bar {
+    -fx-background-color: #ecf0f1;
+    -fx-padding: 10px;
+    -fx-border-radius: 4px;
+}
+
+/* ===== ACTIVITY STYLES ===== */
+.activity-section {
+    -fx-background-color: white;
+    -fx-border-color: #bdc3c7;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+}
+
+.activity-list {
+    -fx-background-color: white;
+}
+
+.activity-list .list-cell {
+    -fx-padding: 8px;
+    -fx-border-color: #ecf0f1;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.activity-list .list-cell:selected {
+    -fx-background-color: #3498db;
+    -fx-text-fill: white;
+}
+
+/* ===== NUTRITION CARDS ===== */
+.nutrition-cards {
+    -fx-padding: 10px;
+}
+
+.stats-cards {
+    -fx-padding: 10px;
+}
+
+.overview-cards {
+    -fx-padding: 10px;
+}
+
+/* ===== ALERTS SECTION ===== */
+.alerts-section {
+    -fx-background-color: white;
+    -fx-border-color: #bdc3c7;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+}
+
+/* ===== REPORTS STYLES ===== */
+.reports-scroll {
+    -fx-background-color: #f4f4f4;
+}
+
+.reports-content {
+    -fx-background-color: #f4f4f4;
+    -fx-padding: 20px;
+}
+
+.summary-grid {
+    -fx-padding: 10px;
+}
+
+.health-section {
+    -fx-background-color: white;
+    -fx-border-color: #bdc3c7;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-padding: 15px;
+}
+
+.nutrition-summary {
+    -fx-background-color: white;
+    -fx-border-color: #bdc3c7;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-padding: 15px;
+}
+
+.beneficiary-stats {
+    -fx-padding: 10px;
+}
+
+.beneficiary-section {
+    -fx-background-color: white;
+    -fx-border-color: #bdc3c7;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+}
+
+.inventory-section {
+    -fx-background-color: white;
+    -fx-border-color: #bdc3c7;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+}
