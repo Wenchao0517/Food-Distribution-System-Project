@@ -4,22 +4,49 @@ ThisBuild / scalaVersion := "3.3.4"
 lazy val root = (project in file("."))
   .settings(
     name := "FoodDistributionSystem",
+
     libraryDependencies ++= Seq(
-      "org.scalafx" %% "scalafx" % "21.0.0-R32"
+      // ScalaFX for JavaFX support
+      "org.scalafx" %% "scalafx" % "21.0.0-R32",
+
+      // Simple JDBC dependencies (no Slick to avoid compatibility issues)
+      "org.xerial" % "sqlite-jdbc" % "3.44.1.0",
+
+      // SLF4J Simple Logger to eliminate warnings
+      "org.slf4j" % "slf4j-simple" % "1.7.36",
+
+      // Testing
+      "org.scalatest" %% "scalatest" % "3.2.16" % Test
     ),
 
-    // JavaFX configuration
+    // Oracle JDK 21 specific settings
     fork := true,
 
-    // Add JavaFX runtime dependencies
-    libraryDependencies ++= {
-      val javaFXModules = Seq("controls", "fxml", "media")
-      val osName = System.getProperty("os.name") match {
-        case n if n.startsWith("Linux")   => "linux"
-        case n if n.startsWith("Mac")     => "mac"
-        case n if n.startsWith("Windows") => "win"
-        case _ => throw new Exception("Unknown platform!")
-      }
-      javaFXModules.map( m => "org.openjfx" % s"javafx-$m" % "21.0.1" classifier osName)
-    }
+    // Java 21 compatibility
+    javacOptions ++= Seq(
+      "--release", "21"
+    ),
+
+    scalacOptions ++= Seq(
+      "-deprecation",
+      "-feature",
+      "-unchecked",
+      "-Xmax-inlines", "50"
+    ),
+
+    // Main class
+    Compile / mainClass := Some("com.fooddistribution.Main"),
+
+    // JVM options for JavaFX with Java 21 - Added options to suppress warnings
+    run / javaOptions ++= Seq(
+      "--add-modules", "javafx.controls,javafx.fxml,javafx.graphics,javafx.base",
+      "--add-opens", "javafx.graphics/javafx.scene=ALL-UNNAMED",
+      "--add-opens", "javafx.controls/javafx.scene.control=ALL-UNNAMED",
+      "--add-opens", "javafx.base/javafx.beans.property=ALL-UNNAMED",
+      // Suppress JavaFX module warnings
+      "-Djavafx.verbose=false",
+      // Set SLF4J log level to reduce noise
+      "-Dorg.slf4j.simpleLogger.defaultLogLevel=warn"
+    )
+
   )
