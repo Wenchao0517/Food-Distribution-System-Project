@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fooddistribution.controller.RootLayoutController">
+    <top>
+        <MenuBar fx:id="menuBar">
+            <menus>
+                <Menu mnemonicParsing="false" text="File">
+                    <items>
+                        <MenuItem fx:id="newMenuItem" mnemonicParsing="false" onAction="#handleNew" text="New Project" accelerator="Ctrl+N" />
+                        <MenuItem fx:id="openMenuItem" mnemonicParsing="false" onAction="#handleOpen" text="Open..." accelerator="Ctrl+O" />
+                        <SeparatorMenuItem />
+                        <MenuItem fx:id="saveMenuItem" mnemonicParsing="false" onAction="#handleSave" text="Save" accelerator="Ctrl+S" />
+                        <MenuItem fx:id="saveAsMenuItem" mnemonicParsing="false" onAction="#handleSaveAs" text="Save As..." accelerator="Ctrl+Shift+S" />
+                        <SeparatorMenuItem />
+                        <MenuItem fx:id="exitMenuItem" mnemonicParsing="false" onAction="#handleExit" text="Exit" accelerator="Ctrl+Q" />
+                    </items>
+                </Menu>
+                <Menu mnemonicParsing="false" text="Edit">
+                    <items>
+                        <MenuItem mnemonicParsing="false" onAction="#handlePreferences" text="Preferences..." accelerator="Ctrl+," />
+                    </items>
+                </Menu>
+                <Menu mnemonicParsing="false" text="View">
+                    <items>
+                        <MenuItem mnemonicParsing="false" onAction="#handleRefresh" text="Refresh" accelerator="F5" />
+                        <MenuItem mnemonicParsing="false" text="Dashboard" accelerator="Ctrl+D" />
+                        <MenuItem mnemonicParsing="false" text="Food Management" accelerator="Ctrl+F" />
+                        <MenuItem mnemonicParsing="false" text="Distribution" accelerator="Ctrl+T" />
+                        <MenuItem mnemonicParsing="false" text="Reports" accelerator="Ctrl+R" />
+                    </items>
+                </Menu>
+                <Menu mnemonicParsing="false" text="Data">
+                    <items>
+                        <MenuItem mnemonicParsing="false" onAction="#handleImportData" text="Import Data..." accelerator="Ctrl+I" />
+                        <MenuItem mnemonicParsing="false" onAction="#handleExportData" text="Export Data..." accelerator="Ctrl+E" />
+                        <SeparatorMenuItem />
+                        <Menu mnemonicParsing="false" text="Import from">
+                            <items>
+                                <MenuItem mnemonicParsing="false" text="CSV File..." />
+                                <MenuItem mnemonicParsing="false" text="Excel File..." />
+                                <MenuItem mnemonicParsing="false" text="JSON File..." />
+                                <MenuItem mnemonicParsing="false" text="Database..." />
+                            </items>
+                        </Menu>
+                        <Menu mnemonicParsing="false" text="Export to">
+                            <items>
+                                <MenuItem mnemonicParsing="false" text="CSV File..." />
+                                <MenuItem mnemonicParsing="false" text="Excel File..." />
+                                <MenuItem mnemonicParsing="false" text="JSON File..." />
+                                <MenuItem mnemonicParsing="false" text="PDF Report..." />
+                            </items>
+                        </Menu>
+                    </items>
+                </Menu>
+                <Menu mnemonicParsing="false" text="Tools">
+                    <items>
+                        <MenuItem mnemonicParsing="false" text="Database Backup..." />
+                        <MenuItem mnemonicParsing="false" text="System Check" />
+                        <SeparatorMenuItem />
+                        <MenuItem mnemonicParsing="false" text="Generate Report..." />
+                        <MenuItem mnemonicParsing="false" text="Data Validation" />
+                        <SeparatorMenuItem />
+                        <MenuItem mnemonicParsing="false" text="Settings..." />
+                    </items>
+                </Menu>
+                <Menu mnemonicParsing="false" text="Help">
+                    <items>
+                        <MenuItem mnemonicParsing="false" text="User Guide" accelerator="F1" />
+                        <MenuItem mnemonicParsing="false" text="Keyboard Shortcuts" accelerator="Ctrl+/" />
+                        <MenuItem mnemonicParsing="false" text="Online Documentation" />
+                        <SeparatorMenuItem />
+                        <MenuItem mnemonicParsing="false" text="Report Issue..." />
+                        <MenuItem mnemonicParsing="false" text="Check for Updates..." />
+                        <SeparatorMenuItem />
+                        <MenuItem fx:id="aboutMenuItem" mnemonicParsing="false" onAction="#handleAbout" text="About" />
+                    </items>
+                </Menu>
+            </menus>
+        </MenuBar>
+    </top>
+    <center>
+        <!-- The main application content (MainWindow.fxml) will be loaded here dynamically -->
+    </center>
+</BorderPane>
