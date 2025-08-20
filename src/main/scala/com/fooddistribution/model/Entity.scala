@@ -12,8 +12,15 @@ trait Entity:
 trait Perishable:
   val expiryDate: LocalDate
   def isExpired: Boolean = expiryDate.isBefore(LocalDate.now())
-  def daysUntilExpiry: Long =
-    java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), expiryDate)
+  def daysUntilExpiry: Long = {
+    // Simple calculation to avoid ChronoUnit issues
+    val today = LocalDate.now()
+    if (expiryDate.isAfter(today)) {
+      expiryDate.toEpochDay - today.toEpochDay
+    } else {
+      0L
+    }
+  }
 
 // Trait for nutritional information
 trait Nutritional:
