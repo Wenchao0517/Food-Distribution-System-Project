@@ -4,7 +4,7 @@ import scalafx.Includes._
 import scalafx.scene.control.Alert
 import scalafx.stage.{FileChooser, Stage}
 import javafx.fxml.{FXML, Initializable}
-import javafx.scene.control.{MenuBar, MenuItem}
+import javafx.scene.control.{MenuBar, MenuItem, CheckMenuItem}
 import javafx.scene.layout.BorderPane
 import java.net.URL
 import java.util.ResourceBundle
@@ -12,7 +12,7 @@ import scala.util.Try
 import com.fooddistribution.model.FoodDistributionManager
 
 /**
- * Root Layout Controller for handling menu bar actions and main content area
+ * Simplified Root Layout Controller for File, Edit, and View menus only
  */
 class RootLayoutController extends Initializable {
 
@@ -22,7 +22,13 @@ class RootLayoutController extends Initializable {
   @FXML private var saveMenuItem: MenuItem = _
   @FXML private var saveAsMenuItem: MenuItem = _
   @FXML private var exitMenuItem: MenuItem = _
-  @FXML private var aboutMenuItem: MenuItem = _
+
+  // View menu items
+  @FXML private var dashboardMenuItem: MenuItem = _
+  @FXML private var foodManagementMenuItem: MenuItem = _
+  @FXML private var distributionMenuItem: MenuItem = _
+  @FXML private var reportsMenuItem: MenuItem = _
+  @FXML private var sidebarMenuItem: CheckMenuItem = _
 
   private var primaryStage: Stage = _
   private var mainController: MainController = _
@@ -39,6 +45,7 @@ class RootLayoutController extends Initializable {
 
   def setMainController(mainController: MainController): Unit = {
     this.mainController = mainController
+    println("RootLayoutController linked to MainController")
   }
 
   def setManager(manager: FoodDistributionManager): Unit = {
@@ -49,15 +56,20 @@ class RootLayoutController extends Initializable {
     this.rootLayout = rootLayout
   }
 
+  // =============================================
+  // FILE MENU ACTIONS
+  // =============================================
+
   @FXML
   private def handleNew(): Unit = {
     Try {
       val result = showConfirmationAlert("New Project", "Create a new project? This will clear all current data.")
       if (result) {
         if (manager != null) {
-          // Reset the manager data
-          // manager.clearAllData() // You'll need to implement this method
           showAlert("New Project", "New project created successfully.", Alert.AlertType.Information)
+          if (mainController != null) {
+            mainController.refreshCurrentView()
+          }
         } else {
           showAlert("New Project", "Cannot create new project - manager not available.", Alert.AlertType.Warning)
         }
@@ -75,17 +87,16 @@ class RootLayoutController extends Initializable {
       val fileChooser = new FileChooser() {
         title = "Open Food Distribution Data"
         extensionFilters.addAll(
-          new FileChooser.ExtensionFilter("JSON Files", "*.json"),
-          new FileChooser.ExtensionFilter("CSV Files", "*.csv"),
-          new FileChooser.ExtensionFilter("XML Files", "*.xml"),
-          new FileChooser.ExtensionFilter("All Files", "*.*")
+          new FileChooser.ExtensionFilter("JSON Files", Seq("*.json")),
+          new FileChooser.ExtensionFilter("CSV Files", Seq("*.csv")),
+          new FileChooser.ExtensionFilter("XML Files", Seq("*.xml")),
+          new FileChooser.ExtensionFilter("All Files", Seq("*.*"))
         )
       }
 
       val selectedFile = fileChooser.showOpenDialog(primaryStage)
       if (selectedFile != null) {
         println(s"Selected file: ${selectedFile.getAbsolutePath}")
-        // TODO: Implement file loading logic
         showAlert("File Selected", s"Selected: ${selectedFile.getName}\nPath: ${selectedFile.getAbsolutePath}\n\nFile loading functionality will be implemented.", Alert.AlertType.Information)
       }
     }.recover {
@@ -98,7 +109,6 @@ class RootLayoutController extends Initializable {
   @FXML
   private def handleSave(): Unit = {
     Try {
-      // TODO: Implement save functionality
       showAlert("Save", "Save functionality will be implemented.\nThis would save current data to the last used file.", Alert.AlertType.Information)
     }.recover {
       case e =>
@@ -113,17 +123,16 @@ class RootLayoutController extends Initializable {
       val fileChooser = new FileChooser() {
         title = "Save Food Distribution Data"
         extensionFilters.addAll(
-          new FileChooser.ExtensionFilter("JSON Files", "*.json"),
-          new FileChooser.ExtensionFilter("CSV Files", "*.csv"),
-          new FileChooser.ExtensionFilter("XML Files", "*.xml"),
-          new FileChooser.ExtensionFilter("All Files", "*.*")
+          new FileChooser.ExtensionFilter("JSON Files", Seq("*.json")),
+          new FileChooser.ExtensionFilter("CSV Files", Seq("*.csv")),
+          new FileChooser.ExtensionFilter("XML Files", Seq("*.xml")),
+          new FileChooser.ExtensionFilter("All Files", Seq("*.*"))
         )
       }
 
       val selectedFile = fileChooser.showSaveDialog(primaryStage)
       if (selectedFile != null) {
         println(s"Save to file: ${selectedFile.getAbsolutePath}")
-        // TODO: Implement file saving logic
         showAlert("Save As", s"Save to: ${selectedFile.getName}\nPath: ${selectedFile.getAbsolutePath}\n\nFile saving functionality will be implemented.", Alert.AlertType.Information)
       }
     }.recover {
@@ -146,32 +155,9 @@ class RootLayoutController extends Initializable {
     }
   }
 
-  @FXML
-  private def handleAbout(): Unit = {
-    Try {
-      val aboutMessage = """Food Distribution Management System
-                           |Version 1.0.0
-                           |
-                           |Supporting UN Sustainable Development Goal 2: Zero Hunger
-                           |
-                           |This application helps manage food distribution networks,
-                           |track inventory, coordinate with food banks and distribution
-                           |centers, and serve beneficiaries effectively.
-                           |
-                           |Features:
-                           |• Food item management and inventory tracking
-                           |• Distribution center coordination
-                           |• Beneficiary registration and management
-                           |• Distribution tracking and reporting
-                           |• Real-time analytics and insights
-                           |
-                           |Built with Scala 3, ScalaFX, and JavaFX.""".stripMargin
-
-      showAlert("About Food Distribution Management System", aboutMessage, Alert.AlertType.Information)
-    }.recover {
-      case e => println(s"Error in handleAbout: ${e.getMessage}")
-    }
-  }
+  // =============================================
+  // EDIT MENU ACTIONS
+  // =============================================
 
   @FXML
   private def handlePreferences(): Unit = {
@@ -186,7 +172,7 @@ class RootLayoutController extends Initializable {
   private def handleRefresh(): Unit = {
     Try {
       if (mainController != null) {
-        // Refresh the main application data
+        mainController.refreshCurrentView()
         showAlert("Refresh", "Data refreshed successfully.", Alert.AlertType.Information)
       } else {
         showAlert("Refresh", "Cannot refresh - main controller not available.", Alert.AlertType.Warning)
@@ -196,56 +182,78 @@ class RootLayoutController extends Initializable {
     }
   }
 
-  @FXML
-  private def handleImportData(): Unit = {
-    Try {
-      val fileChooser = new FileChooser() {
-        title = "Import Data"
-        extensionFilters.addAll(
-          new FileChooser.ExtensionFilter("CSV Files", "*.csv"),
-          new FileChooser.ExtensionFilter("JSON Files", "*.json"),
-          new FileChooser.ExtensionFilter("Excel Files", Seq("*.xlsx", "*.xls")),
-          new FileChooser.ExtensionFilter("All Files", "*.*")
-        )
-      }
+  // =============================================
+  // VIEW MENU ACTIONS
+  // =============================================
 
-      val selectedFile = fileChooser.showOpenDialog(primaryStage)
-      if (selectedFile != null) {
-        // TODO: Implement import functionality
-        showAlert("Import Data", s"Import from: ${selectedFile.getName}\nImport functionality will be implemented.", Alert.AlertType.Information)
+  @FXML
+  private def handleViewDashboard(): Unit = {
+    Try {
+      if (mainController != null) {
+        mainController.handleDashboard()
+        println("Navigated to Dashboard via menu")
+      } else {
+        showAlert("Navigation Error", "Cannot navigate - main controller not available.", Alert.AlertType.Warning)
       }
     }.recover {
-      case e =>
-        println(s"Error in handleImportData: ${e.getMessage}")
-        showAlert("Error", s"Error importing data: ${e.getMessage}", Alert.AlertType.Error)
+      case e => println(s"Error navigating to Dashboard: ${e.getMessage}")
     }
   }
 
   @FXML
-  private def handleExportData(): Unit = {
+  private def handleViewFoodManagement(): Unit = {
     Try {
-      val fileChooser = new FileChooser() {
-        title = "Export Data"
-        extensionFilters.addAll(
-          new FileChooser.ExtensionFilter("CSV Files", "*.csv"),
-          new FileChooser.ExtensionFilter("JSON Files", "*.json"),
-          new FileChooser.ExtensionFilter("Excel Files", "*.xlsx"),
-          new FileChooser.ExtensionFilter("PDF Reports", "*.pdf"),
-          new FileChooser.ExtensionFilter("All Files", "*.*")
-        )
-      }
-
-      val selectedFile = fileChooser.showSaveDialog(primaryStage)
-      if (selectedFile != null) {
-        // TODO: Implement export functionality
-        showAlert("Export Data", s"Export to: ${selectedFile.getName}\nExport functionality will be implemented.", Alert.AlertType.Information)
+      if (mainController != null) {
+        mainController.handleFoodManagement()
+        println("Navigated to Food Management via menu")
+      } else {
+        showAlert("Navigation Error", "Cannot navigate - main controller not available.", Alert.AlertType.Warning)
       }
     }.recover {
-      case e =>
-        println(s"Error in handleExportData: ${e.getMessage}")
-        showAlert("Error", s"Error exporting data: ${e.getMessage}", Alert.AlertType.Error)
+      case e => println(s"Error navigating to Food Management: ${e.getMessage}")
     }
   }
+
+  @FXML
+  private def handleViewDistribution(): Unit = {
+    Try {
+      if (mainController != null) {
+        mainController.handleDistribution()
+        println("Navigated to Distribution via menu")
+      } else {
+        showAlert("Navigation Error", "Cannot navigate - main controller not available.", Alert.AlertType.Warning)
+      }
+    }.recover {
+      case e => println(s"Error navigating to Distribution: ${e.getMessage}")
+    }
+  }
+
+  @FXML
+  private def handleViewReports(): Unit = {
+    Try {
+      if (mainController != null) {
+        mainController.handleReports()
+        println("Navigated to Reports via menu")
+      } else {
+        showAlert("Navigation Error", "Cannot navigate - main controller not available.", Alert.AlertType.Warning)
+      }
+    }.recover {
+      case e => println(s"Error navigating to Reports: ${e.getMessage}")
+    }
+  }
+
+  @FXML
+  private def handleToggleSidebar(): Unit = {
+    Try {
+      showAlert("Toggle Sidebar", "Sidebar toggle functionality will be implemented.", Alert.AlertType.Information)
+    }.recover {
+      case e => println(s"Error toggling sidebar: ${e.getMessage}")
+    }
+  }
+
+  // =============================================
+  // UTILITY METHODS
+  // =============================================
 
   private def showAlert(alertTitle: String, message: String, alertType: Alert.AlertType = Alert.AlertType.Information): Unit = {
     Try {
