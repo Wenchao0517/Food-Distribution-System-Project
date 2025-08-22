@@ -1,193 +1,210 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
 
-<TabPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fooddistribution.controller.DistributionController" stylesheets="@../css/styles.css">
+<TabPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="com.fooddistribution.controller.DistributionController"
+         stylesheets="@../css/styles.css">
     <tabs>
-        <Tab closable="false" text="Food Transfer">
+        <Tab text="Food Transfer" closable="false">
             <content>
-                <VBox spacing="15.0" styleClass="tab-content">
-                    <children>
-                        <Label styleClass="page-title" text="Transfer Food Between Locations" />
+                <VBox spacing="15">
 
-                        <!-- Transfer Form -->
-                        <GridPane hgap="15.0" vgap="15.0" styleClass="form-grid">
-                            <columnConstraints>
-                                <ColumnConstraints hgrow="NEVER" minWidth="10.0" prefWidth="150.0" />
-                                <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" prefWidth="200.0" />
-                            </columnConstraints>
-                            <children>
-                                <Label text="From Food Bank:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                                <ComboBox fx:id="sourceFoodBankCombo" onAction="#updateFoodItems" prefWidth="200.0" promptText="Select source food bank" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                    <Label text="Transfer Food Between Locations" styleClass="form-title" />
 
-                                <Label text="To Distribution Center:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                                <ComboBox fx:id="destCenterCombo" prefWidth="200.0" promptText="Select destination center" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                    <VBox spacing="15">
+                        <HBox spacing="15">
+                            <VBox spacing="5">
+                                <Label text="From Food Bank:" />
+                                <ComboBox fx:id="fromLocationCombo" promptText="Select source food bank" />
+                            </VBox>
 
-                                <Label text="Food Item:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-                                <ComboBox fx:id="foodItemCombo" disable="true" prefWidth="200.0" promptText="Select food item" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-
-                                <HBox spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
-                                    <children>
-                                        <Button fx:id="transferButton" onAction="#handleTransfer" styleClass="primary-button" text="Transfer Food" />
-                                        <Button fx:id="refreshTransferButton" onAction="#refreshTransferForm" styleClass="action-button" text="Refresh" />
-                                    </children>
-                                </HBox>
-                            </children>
-                            <padding>
-                                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                            </padding>
-                        </GridPane>
-
-                        <Separator styleClass="section-separator" />
-
-                        <!-- Current Inventory Status -->
-                        <VBox spacing="10.0" styleClass="inventory-section">
-                            <children>
-                                <Label styleClass="section-title" text="Current Inventory Status" />
-                                <TableView fx:id="inventoryTable" prefHeight="250.0" styleClass="data-table">
-                                    <columns>
-                                        <TableColumn fx:id="locationColumn" prefWidth="200.0" text="Location" />
-                                        <TableColumn fx:id="locationTypeColumn" prefWidth="120.0" text="Type" />
-                                        <TableColumn fx:id="totalItemsColumn" prefWidth="100.0" text="Total Items" />
-                                        <TableColumn fx:id="capacityUsageColumn" prefWidth="120.0" text="Capacity Usage" />
-                                    </columns>
-                                </TableView>
-                            </children>
-                            <padding>
-                                <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                            </padding>
-                        </VBox>
-                    </children>
-                    <padding>
-                        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                    </padding>
-                </VBox>
-            </content>
-        </Tab>
-
-        <Tab closable="false" text="Distribute to Families">
-            <content>
-                <VBox spacing="15.0" styleClass="tab-content">
-                    <children>
-                        <Label styleClass="page-title" text="Distribute Food to Beneficiaries" />
-
-                        <!-- Distribution Form -->
-                        <GridPane hgap="15.0" vgap="15.0" styleClass="form-grid">
-                            <columnConstraints>
-                                <ColumnConstraints hgrow="NEVER" minWidth="10.0" prefWidth="150.0" />
-                                <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" prefWidth="250.0" />
-                            </columnConstraints>
-                            <children>
-                                <Label text="Distribution Center:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                                <ComboBox fx:id="centerCombo" onAction="#updateAvailableFoods" prefWidth="200.0" promptText="Select distribution center" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-
-                                <Label text="Beneficiary:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                                <ComboBox fx:id="beneficiaryCombo" prefWidth="250.0" promptText="Select beneficiary" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-
-                                <Label text="Food Item:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-                                <ComboBox fx:id="availableFoodCombo" disable="true" prefWidth="200.0" promptText="Select food item" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-
-                                <Label text="Quantity:" GridPane.columnIndex="0" GridPane.rowIndex="3" />
-                                <TextField fx:id="quantityField" prefWidth="150.0" promptText="Enter quantity" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-
-                                <Button fx:id="distributeButton" onAction="#handleDistribution" styleClass="danger-button" text="Distribute Food" GridPane.columnIndex="1" GridPane.rowIndex="4" />
-                            </children>
-                            <padding>
-                                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                            </padding>
-                        </GridPane>
-
-                        <Separator styleClass="section-separator" />
-
-                        <!-- Registered Beneficiaries -->
-                        <VBox spacing="10.0" styleClass="beneficiary-section">
-                            <children>
-                                <Label styleClass="section-title" text="Registered Beneficiaries" />
-                                <TableView fx:id="beneficiaryTable" prefHeight="250.0" styleClass="data-table">
-                                    <columns>
-                                        <TableColumn fx:id="beneficiaryNameColumn" prefWidth="150.0" text="Name" />
-                                        <TableColumn fx:id="householdSizeColumn" prefWidth="120.0" text="Household Size" />
-                                        <TableColumn fx:id="specialNeedsColumn" prefWidth="200.0" text="Special Needs" />
-                                        <TableColumn fx:id="itemsReceivedColumn" prefWidth="120.0" text="Items Received" />
-                                        <TableColumn fx:id="contactColumn" prefWidth="150.0" text="Contact" />
-                                    </columns>
-                                </TableView>
-                            </children>
-                            <padding>
-                                <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                            </padding>
-                        </VBox>
-                    </children>
-                    <padding>
-                        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                    </padding>
-                </VBox>
-            </content>
-        </Tab>
-
-        <Tab closable="false" text="Distribution History">
-            <content>
-                <VBox spacing="15.0" styleClass="tab-content">
-                    <children>
-                        <Label styleClass="page-title" text="Distribution History" />
-
-                        <!-- Distribution Stats -->
-                        <HBox alignment="CENTER" spacing="15.0" styleClass="stats-cards">
-                            <children>
-                                <VBox alignment="CENTER" prefHeight="90.0" prefWidth="140.0" spacing="8.0" styleClass="card, card-green">
-                                    <children>
-                                        <Label fx:id="totalDistributedStatsLabel" styleClass="stats-value" text="0" />
-                                        <Label alignment="CENTER" styleClass="stats-title" text="Total Items Distributed" wrapText="true" />
-                                    </children>
-                                    <padding>
-                                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
-                                    </padding>
-                                </VBox>
-
-                                <VBox alignment="CENTER" prefHeight="90.0" prefWidth="140.0" spacing="8.0" styleClass="card, card-blue">
-                                    <children>
-                                        <Label fx:id="activeCentersStatsLabel" styleClass="stats-value" text="0" />
-                                        <Label alignment="CENTER" styleClass="stats-title" text="Active Centers" wrapText="true" />
-                                    </children>
-                                    <padding>
-                                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
-                                    </padding>
-                                </VBox>
-
-                                <VBox alignment="CENTER" prefHeight="90.0" prefWidth="140.0" spacing="8.0" styleClass="card, card-red">
-                                    <children>
-                                        <Label fx:id="registeredFamiliesStatsLabel" styleClass="stats-value" text="0" />
-                                        <Label alignment="CENTER" styleClass="stats-title" text="Registered Families" wrapText="true" />
-                                    </children>
-                                    <padding>
-                                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
-                                    </padding>
-                                </VBox>
-                            </children>
-                            <padding>
-                                <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                            </padding>
+                            <VBox spacing="5">
+                                <Label text="To Distribution Center:" />
+                                <ComboBox fx:id="toLocationCombo" promptText="Select destination" />
+                            </VBox>
                         </HBox>
 
-                        <!-- History Table -->
-                        <TableView fx:id="historyTable" prefHeight="400.0" styleClass="data-table">
+                        <VBox spacing="5">
+                            <Label text="Food Item:" />
+                            <ComboBox fx:id="foodItemCombo" promptText="Select food item to transfer" />
+                        </VBox>
+
+                        <HBox spacing="15">
+                            <Button fx:id="transferFoodButton" text="Transfer Food" onAction="#handleTransferFood" />
+                            <Button fx:id="refreshButton" text="Refresh" onAction="#handleRefresh" />
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="10">
+                        <Label text="Current Inventory Status" styleClass="activity-title" />
+
+                        <TableView fx:id="inventoryStatusTable" prefHeight="250">
                             <columns>
-                                <TableColumn fx:id="dateColumn" prefWidth="120.0" text="Date" />
-                                <TableColumn fx:id="foodNameColumn" prefWidth="150.0" text="Food Item" />
-                                <TableColumn fx:id="quantityHistoryColumn" prefWidth="80.0" text="Quantity" />
-                                <TableColumn fx:id="recipientColumn" prefWidth="150.0" text="Recipient" />
-                                <TableColumn fx:id="centerNameColumn" prefWidth="180.0" text="Distribution Center" />
+                                <TableColumn fx:id="locationColumn" text="Location" prefWidth="200" />
+                                <TableColumn fx:id="typeColumn" text="Type" prefWidth="150" />
+                                <TableColumn fx:id="totalItemsColumn" text="Total Items" prefWidth="120" />
+                                <TableColumn fx:id="capacityUsageColumn" text="Capacity Usage" prefWidth="150" />
                             </columns>
                         </TableView>
-                    </children>
-                    <padding>
-                        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                    </padding>
+                    </VBox>
+
                 </VBox>
             </content>
         </Tab>
+
+        <Tab text="Family Management" closable="false">
+            <content>
+                <VBox spacing="15">
+
+                    <Label text="Family Registration" styleClass="form-title" />
+
+                    <VBox spacing="15">
+                        <Label text="Register New Family" />
+
+                        <HBox spacing="15">
+                            <VBox spacing="5">
+                                <Label text="Family ID:" />
+                                <TextField fx:id="newFamilyIdField" promptText="Enter unique family ID" />
+                            </VBox>
+
+                            <VBox spacing="5">
+                                <Label text="Family Name:" />
+                                <TextField fx:id="newFamilyNameField" promptText="Enter family surname" />
+                            </VBox>
+                        </HBox>
+
+                        <HBox spacing="15">
+                            <VBox spacing="5">
+                                <Label text="Number of Members:" />
+                                <TextField fx:id="familyMembersField" promptText="Enter number of family members" />
+                            </VBox>
+
+                            <VBox spacing="5">
+                                <Label text="Contact Phone:" />
+                                <TextField fx:id="familyPhoneField" promptText="Enter contact number" />
+                            </VBox>
+                        </HBox>
+
+                        <VBox spacing="5">
+                            <Label text="Address:" />
+                            <TextArea fx:id="familyAddressArea" prefRowCount="2" promptText="Enter family address" />
+                        </VBox>
+
+                        <HBox spacing="15">
+                            <Button fx:id="registerFamilyButton" text="Register Family" onAction="#handleRegisterFamily" />
+                            <Button fx:id="clearFamilyFormButton" text="Clear Form" onAction="#handleClearFamilyForm" />
+                        </HBox>
+                    </VBox>
+
+                    <HBox spacing="15">
+                        <Label text="Search Family:" />
+                        <TextField fx:id="searchFamilyField" promptText="Enter family ID or name" />
+                        <Button fx:id="searchFamilyButton" text="Search" onAction="#handleSearchFamily" />
+                        <Button fx:id="refreshFamiliesButton" text="Refresh List" onAction="#handleRefreshFamilies" />
+                    </HBox>
+
+                    <VBox spacing="10">
+                        <Label text="Registered Families" />
+
+                        <TableView fx:id="familiesTable" prefHeight="300">
+                            <columns>
+                                <TableColumn fx:id="familyIdColumn" text="Family ID" prefWidth="100" />
+                                <TableColumn fx:id="familyNameColumn" text="Family Name" prefWidth="150" />
+                                <TableColumn fx:id="familyMembersColumn" text="Members" prefWidth="80" />
+                                <TableColumn fx:id="familyPhoneColumn" text="Phone" prefWidth="120" />
+                                <TableColumn fx:id="familyAddressColumn" text="Address" prefWidth="200" />
+                                <TableColumn fx:id="familyStatusColumn" text="Status" prefWidth="100" />
+                                <TableColumn fx:id="familyLastDistributionColumn" text="Last Distribution" prefWidth="120" />
+                            </columns>
+                        </TableView>
+                    </VBox>
+
+                </VBox>
+            </content>
+        </Tab>
+
+        <Tab text="Distribute to Families" closable="false">
+            <content>
+                <VBox spacing="15">
+
+                    <Label text="Distribute Food to Families" styleClass="form-title" />
+
+                    <HBox spacing="15">
+                        <Label text="Distribution Center:" />
+                        <ComboBox fx:id="distributionCenterCombo" promptText="Select center" />
+                        <Label text="Family ID:" />
+                        <TextField fx:id="familyIdField" promptText="Enter family ID" />
+                        <Button fx:id="selectFamilyButton" text="Select Family" onAction="#handleSelectFamily" />
+                    </HBox>
+
+                    <VBox fx:id="selectedFamilyInfo" spacing="10" visible="false">
+                        <Label text="Selected Family Information" />
+                        <HBox spacing="20">
+                            <Label fx:id="selectedFamilyIdLabel" text="Family ID: " />
+                            <Label fx:id="selectedFamilyNameLabel" text="Name: " />
+                            <Label fx:id="selectedFamilyMembersLabel" text="Members: " />
+                            <Label fx:id="selectedFamilyLastDistributionLabel" text="Last Distribution: " />
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="10">
+                        <Label text="Available Food Items for Distribution" />
+
+                        <TableView fx:id="availableFoodTable" prefHeight="300">
+                            <columns>
+                                <TableColumn fx:id="availableFoodNameColumn" text="Food Item" prefWidth="200" />
+                                <TableColumn fx:id="availableFoodTypeColumn" text="Type" prefWidth="120" />
+                                <TableColumn fx:id="availableQuantityColumn" text="Available Qty" prefWidth="120" />
+                                <TableColumn fx:id="availableUnitColumn" text="Unit" prefWidth="80" />
+                                <TableColumn fx:id="distributionQuantityColumn" text="Distribute Qty" prefWidth="120" />
+                                <TableColumn fx:id="actionColumn" text="Action" prefWidth="100" />
+                            </columns>
+                        </TableView>
+
+                        <HBox spacing="15">
+                            <Button fx:id="distributeSelectedButton" text="Distribute Selected Items" onAction="#handleDistributeSelected" />
+                            <Button fx:id="clearSelectionButton" text="Clear Selection" onAction="#handleClearSelection" />
+                        </HBox>
+                    </VBox>
+
+                </VBox>
+            </content>
+        </Tab>
+
+        <Tab text="Distribution History" closable="false">
+            <content>
+                <VBox spacing="15">
+
+                    <Label text="Distribution History" styleClass="form-title" />
+
+                    <HBox spacing="15">
+                        <Label text="Filter by:" />
+                        <DatePicker fx:id="fromDatePicker" promptText="From date" />
+                        <DatePicker fx:id="toDatePicker" promptText="To date" />
+                        <ComboBox fx:id="historyLocationCombo" promptText="All locations" />
+                        <TextField fx:id="historyFamilyIdField" promptText="Family ID" />
+                        <Button fx:id="filterHistoryButton" text="Filter" onAction="#handleFilterHistory" />
+                        <Button fx:id="exportHistoryButton" text="Export History" onAction="#handleExportHistory" />
+                    </HBox>
+
+                    <TableView fx:id="distributionHistoryTable" prefHeight="400">
+                        <columns>
+                            <TableColumn fx:id="historyDateColumn" text="Date" prefWidth="100" />
+                            <TableColumn fx:id="historyTimeColumn" text="Time" prefWidth="80" />
+                            <TableColumn fx:id="historyFoodItemColumn" text="Food Item" prefWidth="150" />
+                            <TableColumn fx:id="historyQuantityColumn" text="Quantity" prefWidth="80" />
+                            <TableColumn fx:id="historyFamilyIdColumn" text="Family ID" prefWidth="100" />
+                            <TableColumn fx:id="historyFamilyNameColumn" text="Family Name" prefWidth="120" />
+                            <TableColumn fx:id="historyLocationColumn" text="Location" prefWidth="150" />
+                            <TableColumn fx:id="historyStatusColumn" text="Status" prefWidth="100" />
+                        </columns>
+                    </TableView>
+
+                </VBox>
+            </content>
+        </Tab>
+
     </tabs>
 </TabPane>

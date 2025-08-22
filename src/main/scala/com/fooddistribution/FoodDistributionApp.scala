@@ -17,14 +17,21 @@ object FoodDistributionApp extends JFXApp3 {
   private var mainController: MainController = _
 
   override def start(): Unit = {
-    // Initialize the food distribution manager
-    manager = new FoodDistributionManager()
-
-    // TODO: Add sample data later
-    // MalaysianFoodData.setupSampleData(manager)
-
     try {
-      // First, load the root layout (with menu bar)
+      // Initialize the food distribution manager with database
+      manager = new FoodDistributionManager()
+
+      // Connect to database and initialize
+      val dbConnected = manager.initialize()
+      if (dbConnected) {
+        println("Database connection established successfully")
+        // Initialize sample data if needed
+        manager.initializeSampleData()
+      } else {
+        println("Warning: Running without database connection")
+      }
+
+      // Load the root layout (with menu bar)
       val rootLayout = loadRootLayout()
 
       // Set up the primary stage
@@ -36,6 +43,8 @@ object FoodDistributionApp extends JFXApp3 {
         width = 1200
         height = 800
         resizable = true
+        minWidth = 1000
+        minHeight = 700
       }
 
       // Set the primary stage in root layout controller
@@ -49,16 +58,22 @@ object FoodDistributionApp extends JFXApp3 {
 
       // Handle application shutdown
       stage.onCloseRequest = _ => {
+        println("Application shutdown initiated...")
+        cleanup()
         println("Application shutdown complete")
         System.exit(0)
       }
 
-      println("Food Distribution Management System started successfully with root layout")
+      // Center the window on screen
+      stage.centerOnScreen()
+
+      println("Food Distribution Management System started successfully with database integration")
 
     } catch {
       case e: Exception =>
         println(s"Error starting application: ${e.getMessage}")
         e.printStackTrace()
+        cleanup()
         System.exit(1)
     }
   }
@@ -67,7 +82,7 @@ object FoodDistributionApp extends JFXApp3 {
     try {
       val loader = new FXMLLoader(getClass.getResource("/fxml/RootLayout.fxml"))
 
-      // Load as JavaFX Parent and wrap it properly
+      // Load as JavaFX Parent first
       val javaFXRoot = loader.load[javafx.scene.Parent]()
 
       // Convert to ScalaFX Parent using implicit conversion
@@ -106,9 +121,10 @@ object FoodDistributionApp extends JFXApp3 {
         println("Warning: MainController is null")
       }
 
-      // Set the main controller in root layout controller
-      if (rootLayoutController != null) {
+      // Link the controllers so they can communicate
+      if (rootLayoutController != null && mainController != null) {
         rootLayoutController.setMainController(mainController)
+        println("Controllers linked successfully")
       }
 
       // Get the root BorderPane and set the main content in the center
@@ -132,6 +148,33 @@ object FoodDistributionApp extends JFXApp3 {
     } catch {
       case e: Exception =>
         println(s"Error loading MainWindow into root layout: ${e.getMessage}")
+        e.printStackTrace()
+    }
+  }
+
+  // Enhanced cleanup method with database cleanup
+  override def stopApp(): Unit = {
+    cleanup()
+  }
+
+  private def cleanup(): Unit = {
+    try {
+      println("Cleaning up application resources...")
+
+      // Cleanup main controller
+      if (mainController != null) {
+        mainController.cleanup()
+      }
+
+      // Cleanup database connections
+      if (manager != null) {
+        manager.cleanup()
+      }
+
+      println("Application cleanup completed successfully")
+    } catch {
+      case e: Exception =>
+        println(s"Error during cleanup: ${e.getMessage}")
         e.printStackTrace()
     }
   }

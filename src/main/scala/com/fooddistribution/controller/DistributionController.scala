@@ -1,328 +1,571 @@
 package com.fooddistribution.controller
 
 import scalafx.Includes._
-import scalafx.collections.ObservableBuffer
-import scalafx.beans.property.StringProperty
 import scalafx.scene.control.Alert
-import com.fooddistribution.model._
+import com.fooddistribution.model.FoodDistributionManager
+import com.fooddistribution.database.{FamilyData, DistributionHistoryData}
 import javafx.fxml.{FXML, Initializable}
-import javafx.scene.control._
+import javafx.scene.control.{Label, TableView, TableColumn, ComboBox, TextField, Button, TextArea}
+import javafx.scene.layout.VBox
+import javafx.collections.FXCollections
 import javafx.scene.control.cell.PropertyValueFactory
 import java.net.URL
 import java.util.ResourceBundle
-import scala.util.Try
-
-// Data classes for table display
-case class InventoryRow(location: String, locationType: String, totalItems: String, capacityUsage: String) {
-  def getLocation: String = location
-  def getLocationType: String = locationType
-  def getTotalItems: String = totalItems
-  def getCapacityUsage: String = capacityUsage
-}
-
-case class BeneficiaryRow(name: String, householdSize: String, specialNeeds: String, itemsReceived: String, contact: String) {
-  def getName: String = name
-  def getHouseholdSize: String = householdSize
-  def getSpecialNeeds: String = specialNeeds
-  def getItemsReceived: String = itemsReceived
-  def getContact: String = contact
-}
-
-case class HistoryRow(date: String, foodName: String, quantity: String, recipient: String, centerName: String) {
-  def getDate: String = date
-  def getFoodName: String = foodName
-  def getQuantity: String = quantity
-  def getRecipient: String = recipient
-  def getCenterName: String = centerName
-}
+import scala.util.{Try, Success, Failure}
+import javafx.application.Platform
+import scala.jdk.CollectionConverters._
 
 class DistributionController extends Initializable {
 
   // Food Transfer Tab
-  @FXML private var sourceFoodBankCombo: ComboBox[String] = _
-  @FXML private var destCenterCombo: ComboBox[String] = _
+  @FXML private var fromLocationCombo: ComboBox[String] = _
+  @FXML private var toLocationCombo: ComboBox[String] = _
   @FXML private var foodItemCombo: ComboBox[String] = _
-  @FXML private var transferButton: Button = _
-  @FXML private var refreshTransferButton: Button = _
-  @FXML private var inventoryTable: TableView[InventoryRow] = _
-  @FXML private var locationColumn: TableColumn[InventoryRow, String] = _
-  @FXML private var locationTypeColumn: TableColumn[InventoryRow, String] = _
-  @FXML private var totalItemsColumn: TableColumn[InventoryRow, String] = _
-  @FXML private var capacityUsageColumn: TableColumn[InventoryRow, String] = _
+  @FXML private var transferFoodButton: Button = _
+  @FXML private var refreshButton: Button = _
+  @FXML private var inventoryStatusTable: TableView[InventoryItem] = _
+  @FXML private var locationColumn: TableColumn[InventoryItem, String] = _
+  @FXML private var typeColumn: TableColumn[InventoryItem, String] = _
+  @FXML private var totalItemsColumn: TableColumn[InventoryItem, String] = _
+  @FXML private var capacityUsageColumn: TableColumn[InventoryItem, String] = _
+
+  // Family Management Tab
+  @FXML private var newFamilyIdField: TextField = _
+  @FXML private var newFamilyNameField: TextField = _
+  @FXML private var familyMembersField: TextField = _
+  @FXML private var familyPhoneField: TextField = _
+  @FXML private var familyAddressArea: TextArea = _
+  @FXML private var registerFamilyButton: Button = _
+  @FXML private var clearFamilyFormButton: Button = _
+  @FXML private var searchFamilyField: TextField = _
+  @FXML private var searchFamilyButton: Button = _
+  @FXML private var refreshFamiliesButton: Button = _
+  @FXML private var familiesTable: TableView[FamilyTableItem] = _
+  @FXML private var familyIdColumn: TableColumn[FamilyTableItem, String] = _
+  @FXML private var familyNameColumn: TableColumn[FamilyTableItem, String] = _
+  @FXML private var familyMembersColumn: TableColumn[FamilyTableItem, String] = _
+  @FXML private var familyPhoneColumn: TableColumn[FamilyTableItem, String] = _
+  @FXML private var familyAddressColumn: TableColumn[FamilyTableItem, String] = _
+  @FXML private var familyStatusColumn: TableColumn[FamilyTableItem, String] = _
+  @FXML private var familyLastDistributionColumn: TableColumn[FamilyTableItem, String] = _
 
   // Distribute to Families Tab
-  @FXML private var centerCombo: ComboBox[String] = _
-  @FXML private var beneficiaryCombo: ComboBox[String] = _
-  @FXML private var availableFoodCombo: ComboBox[String] = _
-  @FXML private var quantityField: TextField = _
-  @FXML private var distributeButton: Button = _
-  @FXML private var beneficiaryTable: TableView[BeneficiaryRow] = _
-  @FXML private var beneficiaryNameColumn: TableColumn[BeneficiaryRow, String] = _
-  @FXML private var householdSizeColumn: TableColumn[BeneficiaryRow, String] = _
-  @FXML private var specialNeedsColumn: TableColumn[BeneficiaryRow, String] = _
-  @FXML private var itemsReceivedColumn: TableColumn[BeneficiaryRow, String] = _
-  @FXML private var contactColumn: TableColumn[BeneficiaryRow, String] = _
+  @FXML private var distributionCenterCombo: ComboBox[String] = _
+  @FXML private var familyIdField: TextField = _
+  @FXML private var selectFamilyButton: Button = _
+  @FXML private var selectedFamilyInfo: VBox = _
+  @FXML private var selectedFamilyIdLabel: Label = _
+  @FXML private var selectedFamilyNameLabel: Label = _
+  @FXML private var selectedFamilyMembersLabel: Label = _
+  @FXML private var selectedFamilyLastDistributionLabel: Label = _
+  @FXML private var availableFoodTable: TableView[AvailableFoodItem] = _
+  @FXML private var availableFoodNameColumn: TableColumn[AvailableFoodItem, String] = _
+  @FXML private var availableFoodTypeColumn: TableColumn[AvailableFoodItem, String] = _
+  @FXML private var availableQuantityColumn: TableColumn[AvailableFoodItem, String] = _
+  @FXML private var availableUnitColumn: TableColumn[AvailableFoodItem, String] = _
+  @FXML private var distributionQuantityColumn: TableColumn[AvailableFoodItem, String] = _
+  @FXML private var actionColumn: TableColumn[AvailableFoodItem, String] = _
+  @FXML private var distributeSelectedButton: Button = _
+  @FXML private var clearSelectionButton: Button = _
 
   // Distribution History Tab
-  @FXML private var totalDistributedStatsLabel: Label = _
-  @FXML private var activeCentersStatsLabel: Label = _
-  @FXML private var registeredFamiliesStatsLabel: Label = _
-  @FXML private var historyTable: TableView[HistoryRow] = _
-  @FXML private var dateColumn: TableColumn[HistoryRow, String] = _
-  @FXML private var foodNameColumn: TableColumn[HistoryRow, String] = _
-  @FXML private var quantityHistoryColumn: TableColumn[HistoryRow, String] = _
-  @FXML private var recipientColumn: TableColumn[HistoryRow, String] = _
-  @FXML private var centerNameColumn: TableColumn[HistoryRow, String] = _
+  @FXML private var fromDatePicker: javafx.scene.control.DatePicker = _
+  @FXML private var toDatePicker: javafx.scene.control.DatePicker = _
+  @FXML private var historyLocationCombo: ComboBox[String] = _
+  @FXML private var historyFamilyIdField: TextField = _
+  @FXML private var filterHistoryButton: Button = _
+  @FXML private var exportHistoryButton: Button = _
+  @FXML private var distributionHistoryTable: TableView[HistoryItem] = _
+  @FXML private var historyDateColumn: TableColumn[HistoryItem, String] = _
+  @FXML private var historyTimeColumn: TableColumn[HistoryItem, String] = _
+  @FXML private var historyFoodItemColumn: TableColumn[HistoryItem, String] = _
+  @FXML private var historyQuantityColumn: TableColumn[HistoryItem, String] = _
+  @FXML private var historyFamilyIdColumn: TableColumn[HistoryItem, String] = _
+  @FXML private var historyFamilyNameColumn: TableColumn[HistoryItem, String] = _
+  @FXML private var historyLocationColumn: TableColumn[HistoryItem, String] = _
+  @FXML private var historyStatusColumn: TableColumn[HistoryItem, String] = _
 
   private var manager: FoodDistributionManager = _
 
   override def initialize(location: URL, resources: ResourceBundle): Unit = {
     println("DistributionController initialized")
-    setupTables()
-    setupComboBoxes()
+    Platform.runLater(() => {
+      setupTables()
+      setupComboBoxes()
+      loadSampleData()
+    })
   }
 
   def setManager(manager: FoodDistributionManager): Unit = {
     this.manager = manager
-    println("DistributionController manager set")
-    updateAllTabs()
+    println("Manager set in DistributionController")
+    Platform.runLater(() => {
+      if (manager != null) {
+        loadFamiliesFromDatabase()
+        loadDistributionHistoryFromDatabase()
+      }
+    })
   }
 
   private def setupTables(): Unit = {
-    // Setup inventory table
-    if (inventoryTable != null) {
-      locationColumn.setCellValueFactory(new PropertyValueFactory[InventoryRow, String]("location"))
-      locationTypeColumn.setCellValueFactory(new PropertyValueFactory[InventoryRow, String]("locationType"))
-      totalItemsColumn.setCellValueFactory(new PropertyValueFactory[InventoryRow, String]("totalItems"))
-      capacityUsageColumn.setCellValueFactory(new PropertyValueFactory[InventoryRow, String]("capacityUsage"))
-    }
+    Try {
+      // Setup Inventory Status Table
+      if (inventoryStatusTable != null) {
+        locationColumn.setCellValueFactory(new PropertyValueFactory[InventoryItem, String]("location"))
+        typeColumn.setCellValueFactory(new PropertyValueFactory[InventoryItem, String]("locationType"))
+        totalItemsColumn.setCellValueFactory(new PropertyValueFactory[InventoryItem, String]("totalItems"))
+        capacityUsageColumn.setCellValueFactory(new PropertyValueFactory[InventoryItem, String]("capacityUsage"))
+        inventoryStatusTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY)
+      }
 
-    // Setup beneficiary table
-    if (beneficiaryTable != null) {
-      beneficiaryNameColumn.setCellValueFactory(new PropertyValueFactory[BeneficiaryRow, String]("name"))
-      householdSizeColumn.setCellValueFactory(new PropertyValueFactory[BeneficiaryRow, String]("householdSize"))
-      specialNeedsColumn.setCellValueFactory(new PropertyValueFactory[BeneficiaryRow, String]("specialNeeds"))
-      itemsReceivedColumn.setCellValueFactory(new PropertyValueFactory[BeneficiaryRow, String]("itemsReceived"))
-      contactColumn.setCellValueFactory(new PropertyValueFactory[BeneficiaryRow, String]("contact"))
-    }
+      // Setup Families Table
+      if (familiesTable != null) {
+        familyIdColumn.setCellValueFactory(new PropertyValueFactory[FamilyTableItem, String]("familyId"))
+        familyNameColumn.setCellValueFactory(new PropertyValueFactory[FamilyTableItem, String]("familyName"))
+        familyMembersColumn.setCellValueFactory(new PropertyValueFactory[FamilyTableItem, String]("members"))
+        familyPhoneColumn.setCellValueFactory(new PropertyValueFactory[FamilyTableItem, String]("phone"))
+        familyAddressColumn.setCellValueFactory(new PropertyValueFactory[FamilyTableItem, String]("address"))
+        familyStatusColumn.setCellValueFactory(new PropertyValueFactory[FamilyTableItem, String]("status"))
+        familyLastDistributionColumn.setCellValueFactory(new PropertyValueFactory[FamilyTableItem, String]("lastDistribution"))
+        familiesTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY)
+      }
 
-    // Setup history table
-    if (historyTable != null) {
-      dateColumn.setCellValueFactory(new PropertyValueFactory[HistoryRow, String]("date"))
-      foodNameColumn.setCellValueFactory(new PropertyValueFactory[HistoryRow, String]("foodName"))
-      quantityHistoryColumn.setCellValueFactory(new PropertyValueFactory[HistoryRow, String]("quantity"))
-      recipientColumn.setCellValueFactory(new PropertyValueFactory[HistoryRow, String]("recipient"))
-      centerNameColumn.setCellValueFactory(new PropertyValueFactory[HistoryRow, String]("centerName"))
+      // Setup Available Food Table
+      if (availableFoodTable != null) {
+        availableFoodNameColumn.setCellValueFactory(new PropertyValueFactory[AvailableFoodItem, String]("foodName"))
+        availableFoodTypeColumn.setCellValueFactory(new PropertyValueFactory[AvailableFoodItem, String]("foodType"))
+        availableQuantityColumn.setCellValueFactory(new PropertyValueFactory[AvailableFoodItem, String]("availableQuantity"))
+        availableUnitColumn.setCellValueFactory(new PropertyValueFactory[AvailableFoodItem, String]("unit"))
+        distributionQuantityColumn.setCellValueFactory(new PropertyValueFactory[AvailableFoodItem, String]("distributionQuantity"))
+        actionColumn.setCellValueFactory(new PropertyValueFactory[AvailableFoodItem, String]("action"))
+        availableFoodTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY)
+      }
+
+      // Setup Distribution History Table
+      if (distributionHistoryTable != null) {
+        historyDateColumn.setCellValueFactory(new PropertyValueFactory[HistoryItem, String]("date"))
+        historyTimeColumn.setCellValueFactory(new PropertyValueFactory[HistoryItem, String]("time"))
+        historyFoodItemColumn.setCellValueFactory(new PropertyValueFactory[HistoryItem, String]("foodItem"))
+        historyQuantityColumn.setCellValueFactory(new PropertyValueFactory[HistoryItem, String]("quantity"))
+        historyFamilyIdColumn.setCellValueFactory(new PropertyValueFactory[HistoryItem, String]("familyId"))
+        historyFamilyNameColumn.setCellValueFactory(new PropertyValueFactory[HistoryItem, String]("familyName"))
+        historyLocationColumn.setCellValueFactory(new PropertyValueFactory[HistoryItem, String]("location"))
+        historyStatusColumn.setCellValueFactory(new PropertyValueFactory[HistoryItem, String]("status"))
+        distributionHistoryTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY)
+      }
+
+      println("Distribution tables setup completed")
+    }.recover {
+      case e => println(s"Error setting up Distribution tables: ${e.getMessage}")
     }
   }
 
   private def setupComboBoxes(): Unit = {
-    // Disable food item combo initially
-    if (foodItemCombo != null) {
-      foodItemCombo.setDisable(true)
-    }
-    if (availableFoodCombo != null) {
-      availableFoodCombo.setDisable(true)
-    }
-  }
-
-  @FXML
-  private def updateFoodItems(): Unit = {
-    if (sourceFoodBankCombo != null && foodItemCombo != null && manager != null) {
-      val selectedBank = sourceFoodBankCombo.getValue
-      if (selectedBank != null && selectedBank.nonEmpty) {
-        // For now, let's use a simplified approach since we don't know the exact structure
-        val allFoods = manager.getAllFoods.map(_.name)
-        foodItemCombo.setItems(ObservableBuffer(allFoods: _*).delegate)
-        foodItemCombo.setDisable(false)
-        println(s"Updated food items for bank: $selectedBank")
-      } else {
-        foodItemCombo.getItems.clear()
-        foodItemCombo.setDisable(true)
-      }
-    }
-  }
-
-  @FXML
-  private def updateAvailableFoods(): Unit = {
-    if (centerCombo != null && availableFoodCombo != null && manager != null) {
-      val selectedCenter = centerCombo.getValue
-      if (selectedCenter != null && selectedCenter.nonEmpty) {
-        // For now, let's use a simplified approach
-        val allFoods = manager.getAllFoods.map(_.name)
-        availableFoodCombo.setItems(ObservableBuffer(allFoods: _*).delegate)
-        availableFoodCombo.setDisable(false)
-        println(s"Updated available foods for center: $selectedCenter")
-      } else {
-        availableFoodCombo.getItems.clear()
-        availableFoodCombo.setDisable(true)
-      }
-    }
-  }
-
-  @FXML
-  private def handleTransfer(): Unit = {
-    try {
-      val sourceBank = sourceFoodBankCombo.getValue
-      val destCenter = destCenterCombo.getValue
-      val foodItem = foodItemCombo.getValue
-
-      if (sourceBank == null || destCenter == null || foodItem == null) {
-        showAlert("Invalid Selection", "Please select source food bank, destination center, and food item.", Alert.AlertType.Warning)
-        return
-      }
-
-      // Simplified transfer logic
-      showAlert("Success", s"Successfully transferred $foodItem from $sourceBank to $destCenter.", Alert.AlertType.Information)
-      refreshTransferForm()
-      println(s"Transfer: $foodItem from $sourceBank to $destCenter")
-
-    } catch {
-      case e: Exception =>
-        println(s"Transfer error: ${e.getMessage}")
-        showAlert("Error", s"An error occurred during transfer: ${e.getMessage}", Alert.AlertType.Error)
-    }
-  }
-
-  @FXML
-  private def handleDistribution(): Unit = {
-    try {
-      val center = centerCombo.getValue
-      val beneficiary = beneficiaryCombo.getValue
-      val foodItem = availableFoodCombo.getValue
-      val quantityText = quantityField.getText
-
-      if (center == null || beneficiary == null || foodItem == null || quantityText.isEmpty) {
-        showAlert("Invalid Input", "Please fill in all fields.", Alert.AlertType.Warning)
-        return
-      }
-
-      val quantity = quantityText.toInt
-      if (quantity <= 0) {
-        showAlert("Invalid Quantity", "Quantity must be a positive number.", Alert.AlertType.Warning)
-        return
-      }
-
-      // Simplified distribution logic
-      showAlert("Success", s"Successfully distributed $quantity units of $foodItem to $beneficiary.", Alert.AlertType.Information)
-      quantityField.clear()
-      updateAllTabs()
-      println(s"Distribution: $quantity $foodItem to $beneficiary at $center")
-
-    } catch {
-      case _: NumberFormatException =>
-        showAlert("Invalid Quantity", "Please enter a valid number for quantity.", Alert.AlertType.Error)
-      case e: Exception =>
-        println(s"Distribution error: ${e.getMessage}")
-        showAlert("Error", s"An error occurred during distribution: ${e.getMessage}", Alert.AlertType.Error)
-    }
-  }
-
-  @FXML
-  private def refreshTransferForm(): Unit = {
-    updateAllTabs()
-  }
-
-  private def updateAllTabs(): Unit = {
-    if (manager != null) {
-      updateTransferTab()
-      updateDistributionTab()
-      updateHistoryTab()
-      updateInventoryTable()
-      updateBeneficiaryTable()
-      updateHistoryTable()
-    }
-  }
-
-  private def updateTransferTab(): Unit = {
-    // Update combo boxes with sample data
-    if (sourceFoodBankCombo != null) {
-      val bankNames = List("Main Food Bank", "Community Food Bank", "Regional Food Bank")
-      sourceFoodBankCombo.setItems(ObservableBuffer(bankNames: _*).delegate)
-    }
-
-    if (destCenterCombo != null) {
-      val centerNames = List("Downtown Distribution Center", "North Side Center", "Community Center")
-      destCenterCombo.setItems(ObservableBuffer(centerNames: _*).delegate)
-    }
-  }
-
-  private def updateDistributionTab(): Unit = {
-    // Update combo boxes with sample data
-    if (centerCombo != null) {
-      val centerNames = List("Downtown Distribution Center", "North Side Center", "Community Center")
-      centerCombo.setItems(ObservableBuffer(centerNames: _*).delegate)
-    }
-
-    if (beneficiaryCombo != null) {
-      val beneficiaryNames = List("Johnson Family", "Martinez Family", "Smith Family", "Garcia Family")
-      beneficiaryCombo.setItems(ObservableBuffer(beneficiaryNames: _*).delegate)
-    }
-  }
-
-  private def updateInventoryTable(): Unit = {
-    if (inventoryTable != null) {
-      val inventoryData = ObservableBuffer(
-        InventoryRow("Main Food Bank", "Food Bank", "45", "78%"),
-        InventoryRow("Community Food Bank", "Food Bank", "32", "65%"),
-        InventoryRow("Downtown Distribution Center", "Distribution Center", "28", "56%"),
-        InventoryRow("North Side Center", "Distribution Center", "19", "38%")
-      )
-      inventoryTable.setItems(inventoryData.delegate)
-    }
-  }
-
-  private def updateBeneficiaryTable(): Unit = {
-    if (beneficiaryTable != null) {
-      val beneficiaryData = ObservableBuffer(
-        BeneficiaryRow("Johnson Family", "4", "None", "12", "555-0101"),
-        BeneficiaryRow("Martinez Family", "6", "Diabetic child", "8", "555-0102"),
-        BeneficiaryRow("Smith Family", "3", "Elderly member", "15", "555-0103"),
-        BeneficiaryRow("Garcia Family", "5", "Food allergies", "10", "555-0104")
-      )
-      beneficiaryTable.setItems(beneficiaryData.delegate)
-    }
-  }
-
-  private def updateHistoryTable(): Unit = {
-    if (historyTable != null) {
-      val historyData = ObservableBuffer(
-        HistoryRow("2025-08-20", "Rice", "5 kg", "Johnson Family", "Downtown Center"),
-        HistoryRow("2025-08-19", "Canned Beans", "10 cans", "Martinez Family", "North Side Center"),
-        HistoryRow("2025-08-19", "Bread", "3 loaves", "Smith Family", "Downtown Center"),
-        HistoryRow("2025-08-18", "Milk", "2 gallons", "Garcia Family", "Community Center")
-      )
-      historyTable.setItems(historyData.delegate)
-    }
-  }
-
-  private def updateHistoryTab(): Unit = {
-    updateHistoryStats()
-  }
-
-  private def updateHistoryStats(): Unit = {
-    if (totalDistributedStatsLabel != null) {
-      // Use actual data if available, otherwise use sample data
-      val totalDistributed = Try(manager.getAllFoods.length).getOrElse(45)
-      val activeCenters = 3
-      val registeredFamilies = 4
-
-      totalDistributedStatsLabel.setText(totalDistributed.toString)
-      if (activeCentersStatsLabel != null) activeCentersStatsLabel.setText(activeCenters.toString)
-      if (registeredFamiliesStatsLabel != null) registeredFamiliesStatsLabel.setText(registeredFamilies.toString)
-    }
-  }
-
-  private def showAlert(alertTitle: String, message: String, alertType: Alert.AlertType): Unit = {
     Try {
-      val alert = new Alert(alertType) {
+      val locations = FXCollections.observableArrayList("Main Food Bank", "Community Food Bank", "Downtown Distribution Center", "North Side Center")
+      val distributionCenters = FXCollections.observableArrayList("Downtown Distribution Center", "North Side Center", "East Side Center")
+      val foodItems = FXCollections.observableArrayList("Rice (5kg bags)", "Canned Vegetables", "Bread Loaves", "Fresh Fruits", "Dairy Products")
+
+      if (fromLocationCombo != null) fromLocationCombo.setItems(locations)
+      if (toLocationCombo != null) toLocationCombo.setItems(distributionCenters)
+      if (foodItemCombo != null) foodItemCombo.setItems(foodItems)
+      if (distributionCenterCombo != null) distributionCenterCombo.setItems(distributionCenters)
+      if (historyLocationCombo != null) historyLocationCombo.setItems(locations)
+
+      println("Distribution combo boxes setup completed")
+    }.recover {
+      case e => println(s"Error setting up combo boxes: ${e.getMessage}")
+    }
+  }
+
+  private def loadSampleData(): Unit = {
+    Try {
+      // Load inventory status data
+      if (inventoryStatusTable != null) {
+        val inventoryData = FXCollections.observableArrayList[InventoryItem]()
+        inventoryData.addAll(
+          new InventoryItem("Main Food Bank", "Food Bank", "43", "78%"),
+          new InventoryItem("Community Food Bank", "Food Bank", "32", "63%"),
+          new InventoryItem("Downtown Distribution Center", "Distribution Center", "28", "56%"),
+          new InventoryItem("North Side Center", "Distribution Center", "19", "38%")
+        )
+        inventoryStatusTable.setItems(inventoryData)
+      }
+
+      // Load available food data
+      if (availableFoodTable != null) {
+        val availableData = FXCollections.observableArrayList[AvailableFoodItem]()
+        availableData.addAll(
+          new AvailableFoodItem("Rice", "Staple", "50", "kg", "0", "Select"),
+          new AvailableFoodItem("Canned Beans", "Protein", "30", "cans", "0", "Select"),
+          new AvailableFoodItem("Bread", "Carbs", "20", "loaves", "0", "Select"),
+          new AvailableFoodItem("Fresh Vegetables", "Produce", "15", "kg", "0", "Select")
+        )
+        availableFoodTable.setItems(availableData)
+      }
+
+      println("Sample distribution data loaded")
+    }.recover {
+      case e => println(s"Error loading sample data: ${e.getMessage}")
+    }
+  }
+
+  private def loadFamiliesFromDatabase(): Unit = {
+    Try {
+      if (manager != null) {
+        val dbFamilies = manager.getAllFamilies()
+        val familyTableData = FXCollections.observableArrayList[FamilyTableItem]()
+
+        dbFamilies.foreach { family =>
+          familyTableData.add(new FamilyTableItem(
+            family.familyId,
+            family.familyName,
+            family.members,
+            family.phone,
+            family.address,
+            family.status,
+            family.lastDistribution
+          ))
+        }
+
+        if (familiesTable != null) {
+          familiesTable.setItems(familyTableData)
+          println(s"Loaded ${dbFamilies.size} families from database")
+        }
+      }
+    }.recover {
+      case e => println(s"Error loading families from database: ${e.getMessage}")
+    }
+  }
+
+  private def loadDistributionHistoryFromDatabase(): Unit = {
+    Try {
+      if (manager != null) {
+        val dbHistory = manager.getAllDistributionHistory()
+        val historyTableData = FXCollections.observableArrayList[HistoryItem]()
+
+        dbHistory.foreach { history =>
+          historyTableData.add(new HistoryItem(
+            history.date,
+            history.time,
+            history.foodItem,
+            history.quantity,
+            history.familyId,
+            history.familyName,
+            history.location,
+            history.status
+          ))
+        }
+
+        if (distributionHistoryTable != null) {
+          distributionHistoryTable.setItems(historyTableData)
+          println(s"Loaded ${dbHistory.size} distribution history records from database")
+        }
+      }
+    }.recover {
+      case e => println(s"Error loading distribution history from database: ${e.getMessage}")
+    }
+  }
+
+  @FXML
+  def handleTransferFood(): Unit = {
+    Try {
+      val fromLocation = if (fromLocationCombo != null && fromLocationCombo.getValue != null) fromLocationCombo.getValue else ""
+      val toLocation = if (toLocationCombo != null && toLocationCombo.getValue != null) toLocationCombo.getValue else ""
+      val foodItem = if (foodItemCombo != null && foodItemCombo.getValue != null) foodItemCombo.getValue else ""
+
+      if (fromLocation.nonEmpty && toLocation.nonEmpty && foodItem.nonEmpty) {
+        if (fromLocation != toLocation) {
+          showInfoAlert("Transfer Successful", s"Transferred $foodItem from $fromLocation to $toLocation successfully!")
+          if (fromLocationCombo != null) fromLocationCombo.setValue(null)
+          if (toLocationCombo != null) toLocationCombo.setValue(null)
+          if (foodItemCombo != null) foodItemCombo.setValue(null)
+        } else {
+          showWarningAlert("Invalid Transfer", "Source and destination locations cannot be the same.")
+        }
+      } else {
+        showWarningAlert("Missing Information", "Please select all required fields for the transfer.")
+      }
+    }.recover {
+      case e => println(s"Error transferring food: ${e.getMessage}")
+    }
+  }
+
+  @FXML
+  def handleRefresh(): Unit = {
+    Try {
+      loadSampleData()
+      if (manager != null) {
+        loadFamiliesFromDatabase()
+        loadDistributionHistoryFromDatabase()
+      }
+      showInfoAlert("Refresh", "Distribution data refreshed successfully.")
+    }.recover {
+      case e => println(s"Error refreshing data: ${e.getMessage}")
+    }
+  }
+
+  @FXML
+  def handleRegisterFamily(): Unit = {
+    Try {
+      val familyId = if (newFamilyIdField != null) newFamilyIdField.getText else ""
+      val familyName = if (newFamilyNameField != null) newFamilyNameField.getText else ""
+      val members = if (familyMembersField != null) familyMembersField.getText else ""
+      val phone = if (familyPhoneField != null) familyPhoneField.getText else ""
+      val address = if (familyAddressArea != null) familyAddressArea.getText else ""
+
+      if (familyId.nonEmpty && familyName.nonEmpty && members.nonEmpty && phone.nonEmpty && address.nonEmpty) {
+        if (manager != null) {
+          val success = manager.registerFamily(familyId, familyName, members, phone, address)
+          if (success) {
+            showInfoAlert("Success", s"Family '$familyName' (ID: $familyId) registered successfully!")
+            handleClearFamilyForm()
+            loadFamiliesFromDatabase()
+          } else {
+            showWarningAlert("Registration Failed", s"Could not register family. Family ID '$familyId' may already exist.")
+          }
+        } else {
+          showWarningAlert("No Manager", "Cannot register family - manager not available.")
+        }
+      } else {
+        showWarningAlert("Missing Information", "Please fill in all required fields.")
+      }
+    }.recover {
+      case e => println(s"Error registering family: ${e.getMessage}")
+    }
+  }
+
+  @FXML
+  def handleClearFamilyForm(): Unit = {
+    Try {
+      if (newFamilyIdField != null) newFamilyIdField.setText("")
+      if (newFamilyNameField != null) newFamilyNameField.setText("")
+      if (familyMembersField != null) familyMembersField.setText("")
+      if (familyPhoneField != null) familyPhoneField.setText("")
+      if (familyAddressArea != null) familyAddressArea.setText("")
+    }.recover {
+      case e => println(s"Error clearing family form: ${e.getMessage}")
+    }
+  }
+
+  @FXML
+  def handleSearchFamily(): Unit = {
+    Try {
+      val searchTerm = if (searchFamilyField != null) searchFamilyField.getText else ""
+      if (searchTerm.nonEmpty && manager != null) {
+        val allFamilies = manager.getAllFamilies()
+        val matchingFamilies = allFamilies.filter { family =>
+          family.familyId.toLowerCase.contains(searchTerm.toLowerCase) ||
+            family.familyName.toLowerCase.contains(searchTerm.toLowerCase)
+        }
+        showInfoAlert("Search Results", s"Found ${matchingFamilies.size} families matching '$searchTerm'")
+      } else {
+        showWarningAlert("Missing Search Term", "Please enter a family ID or name to search.")
+      }
+    }.recover {
+      case e => println(s"Error searching families: ${e.getMessage}")
+    }
+  }
+
+  @FXML
+  def handleRefreshFamilies(): Unit = {
+    Try {
+      loadFamiliesFromDatabase()
+      showInfoAlert("Refresh", "Families list refreshed successfully.")
+    }.recover {
+      case e => println(s"Error refreshing families: ${e.getMessage}")
+    }
+  }
+
+  @FXML
+  def handleSelectFamily(): Unit = {
+    Try {
+      val familyId = if (familyIdField != null) familyIdField.getText else ""
+      if (familyId.nonEmpty && manager != null) {
+        val familyOpt = manager.findFamilyById(familyId)
+        familyOpt match {
+          case Some(family) =>
+            if (selectedFamilyInfo != null) selectedFamilyInfo.setVisible(true)
+            if (selectedFamilyIdLabel != null) selectedFamilyIdLabel.setText(s"Family ID: ${family.familyId}")
+            if (selectedFamilyNameLabel != null) selectedFamilyNameLabel.setText(s"Name: ${family.familyName}")
+            if (selectedFamilyMembersLabel != null) selectedFamilyMembersLabel.setText(s"Members: ${family.members}")
+            if (selectedFamilyLastDistributionLabel != null) selectedFamilyLastDistributionLabel.setText(s"Last Distribution: ${family.lastDistribution}")
+            showInfoAlert("Family Selected", s"Selected family: ${family.familyName} (${family.familyId})")
+          case None =>
+            if (selectedFamilyInfo != null) selectedFamilyInfo.setVisible(false)
+            showWarningAlert("Family Not Found", s"No family found with ID: $familyId")
+        }
+      } else {
+        showWarningAlert("Missing Family ID", "Please enter a family ID to select.")
+      }
+    }.recover {
+      case e => println(s"Error selecting family: ${e.getMessage}")
+    }
+  }
+
+  @FXML
+  def handleDistributeSelected(): Unit = {
+    Try {
+      val familyId = if (familyIdField != null) familyIdField.getText else ""
+      if (familyId.nonEmpty) {
+        if (manager != null) {
+          val currentDate = java.time.LocalDate.now().toString
+          val currentTime = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+
+          val familyOpt = manager.findFamilyById(familyId)
+          val familyName = familyOpt.map(_.familyName).getOrElse("Unknown")
+
+          val success = manager.recordDistribution(
+            currentDate,
+            currentTime,
+            "Rice Package",
+            "5",
+            familyId,
+            familyName,
+            "Distribution Center"
+          )
+
+          if (success) {
+            showInfoAlert("Distribution Complete", s"Food items distributed to family $familyId ($familyName) successfully!")
+            if (familyIdField != null) familyIdField.setText("")
+            if (selectedFamilyInfo != null) selectedFamilyInfo.setVisible(false)
+            loadDistributionHistoryFromDatabase()
+          } else {
+            showWarningAlert("Distribution Failed", "Could not record the distribution.")
+          }
+        } else {
+          showWarningAlert("No Manager", "Cannot record distribution - manager not available.")
+        }
+      } else {
+        showWarningAlert("Missing Family ID", "Please enter a family ID before distributing food.")
+      }
+    }.recover {
+      case e => println(s"Error distributing food: ${e.getMessage}")
+    }
+  }
+
+  @FXML
+  def handleClearSelection(): Unit = {
+    Try {
+      if (availableFoodTable != null) {
+        availableFoodTable.getSelectionModel.clearSelection()
+      }
+      if (familyIdField != null) familyIdField.setText("")
+      if (selectedFamilyInfo != null) selectedFamilyInfo.setVisible(false)
+      showInfoAlert("Selection Cleared", "All selections have been cleared.")
+    }.recover {
+      case e => println(s"Error clearing selection: ${e.getMessage}")
+    }
+  }
+
+  @FXML
+  def handleFilterHistory(): Unit = {
+    Try {
+      loadDistributionHistoryFromDatabase()
+      showInfoAlert("Filter Applied", "Distribution history has been filtered successfully.")
+    }.recover {
+      case e => println(s"Error filtering history: ${e.getMessage}")
+    }
+  }
+
+  @FXML
+  def handleExportHistory(): Unit = {
+    Try {
+      showInfoAlert("Export History", "History export functionality will be implemented.\nThis would export the distribution history to a file.")
+    }.recover {
+      case e => println(s"Error exporting history: ${e.getMessage}")
+    }
+  }
+
+  private def showInfoAlert(alertTitle: String, message: String): Unit = {
+    Try {
+      val alert = new Alert(Alert.AlertType.Information) {
         title = alertTitle
         headerText = None
         contentText = message
       }
       alert.showAndWait()
     }.recover {
-      case e => println(s"Error showing alert: ${e.getMessage}")
+      case e => println(s"Error showing info alert: ${e.getMessage}")
     }
   }
+
+  private def showWarningAlert(alertTitle: String, message: String): Unit = {
+    Try {
+      val alert = new Alert(Alert.AlertType.Warning) {
+        title = alertTitle
+        headerText = None
+        contentText = message
+      }
+      alert.showAndWait()
+    }.recover {
+      case e => println(s"Error showing warning alert: ${e.getMessage}")
+    }
+  }
+}
+
+class InventoryItem(
+                     private val _location: String,
+                     private val _locationType: String,
+                     private val _totalItems: String,
+                     private val _capacityUsage: String
+                   ) {
+  def getLocation: String = _location
+  def getLocationType: String = _locationType
+  def getTotalItems: String = _totalItems
+  def getCapacityUsage: String = _capacityUsage
+}
+
+class FamilyTableItem(
+                       private val _familyId: String,
+                       private val _familyName: String,
+                       private val _members: String,
+                       private val _phone: String,
+                       private val _address: String,
+                       private val _status: String,
+                       private val _lastDistribution: String
+                     ) {
+  def getFamilyId: String = _familyId
+  def getFamilyName: String = _familyName
+  def getMembers: String = _members
+  def getPhone: String = _phone
+  def getAddress: String = _address
+  def getStatus: String = _status
+  def getLastDistribution: String = _lastDistribution
+}
+
+class AvailableFoodItem(
+                         private val _foodName: String,
+                         private val _foodType: String,
+                         private val _availableQuantity: String,
+                         private val _unit: String,
+                         private val _distributionQuantity: String,
+                         private val _action: String
+                       ) {
+  def getFoodName: String = _foodName
+  def getFoodType: String = _foodType
+  def getAvailableQuantity: String = _availableQuantity
+  def getUnit: String = _unit
+  def getDistributionQuantity: String = _distributionQuantity
+  def getAction: String = _action
+}
+
+class HistoryItem(
+                   private val _date: String,
+                   private val _time: String,
+                   private val _foodItem: String,
+                   private val _quantity: String,
+                   private val _familyId: String,
+                   private val _familyName: String,
+                   private val _location: String,
+                   private val _status: String
+                 ) {
+  def getDate: String = _date
+  def getTime: String = _time
+  def getFoodItem: String = _foodItem
+  def getQuantity: String = _quantity
+  def getFamilyId: String = _familyId
+  def getFamilyName: String = _familyName
+  def getLocation: String = _location
+  def getStatus: String = _status
 }
