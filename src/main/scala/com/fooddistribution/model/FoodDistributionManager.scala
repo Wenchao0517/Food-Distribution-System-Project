@@ -113,32 +113,70 @@ class FoodDistributionManager {
 
   def recordDistribution(date: String, time: String, foodItem: String, quantity: String,
                          familyId: String, familyName: String, location: String = "Distribution Center"): Boolean = {
+    println(s"=== RECORDING DISTRIBUTION IN MANAGER ===")
+    println(s"Date: $date, Time: $time")
+    println(s"Food Item: $foodItem, Quantity: $quantity")
+    println(s"Family: $familyName ($familyId)")
+    println(s"Location: $location")
+    println(s"Database connected: $isConnected")
+
     Try {
       if (isConnected) {
+        println("Database is connected, attempting to record distribution...")
+
         // Record the distribution
         val distributionRecorded = databaseManager.insertDistributionHistory(date, time, foodItem, quantity, familyId, familyName, location)
+        println(s"Distribution record result: $distributionRecorded")
 
-        // Update family's last distribution date
         if (distributionRecorded) {
-          databaseManager.updateFamilyLastDistribution(familyId, date)
-        } else {
+          println("Distribution recorded successfully, updating family last distribution...")
+          // Update family's last distribution date
+          val updateResult = databaseManager.updateFamilyLastDistribution(familyId, date)
+          println(s"Family last distribution update result: $updateResult")
+
+          // Verify the record was actually inserted
+          println("Verifying distribution was recorded...")
+          val allHistory = databaseManager.getAllDistributionHistory()
+          println(s"Total distribution records after insert: ${allHistory.size}")
+
+          // Look for the specific record we just added
+          val ourRecord = allHistory.find(h => h.familyId == familyId && h.date == date && h.foodItem == foodItem)
+          if (ourRecord.isDefined) {
+            println(s"SUCCESS: Found our new distribution record in database!")
+          } else {
+            println(s"WARNING: Could not find our new distribution record in database")
+          }
+
           distributionRecorded
+        } else {
+          println("Failed to record distribution in database")
+          false
         }
       } else {
         println("Database not connected - cannot record distribution")
         false
       }
     } match {
-      case Success(result) => result
+      case Success(result) =>
+        println(s"recordDistribution completed with result: $result")
+        result
       case Failure(e) =>
-        println(s"Error recording distribution: ${e.getMessage}")
+        println(s"Error in recordDistribution: ${e.getMessage}")
+        e.printStackTrace()
         false
     }
   }
 
   def getAllDistributionHistory(): List[DistributionHistoryData] = {
+    println("=== GETTING ALL DISTRIBUTION HISTORY FROM MANAGER ===")
     if (isConnected) {
-      databaseManager.getAllDistributionHistory()
+      println("Database is connected, fetching distribution history...")
+      val history = databaseManager.getAllDistributionHistory()
+      println(s"Retrieved ${history.size} distribution records from database")
+      history.foreach { record =>
+        println(s"  - ${record.date} ${record.time}: ${record.foodItem} to ${record.familyName} (${record.familyId})")
+      }
+      history
     } else {
       println("Database not connected - returning empty distribution history")
       List.empty

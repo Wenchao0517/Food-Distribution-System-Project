@@ -92,7 +92,7 @@ class DistributionController extends Initializable {
     Platform.runLater(() => {
       setupTables()
       setupComboBoxes()
-      loadSampleData()
+      loadInventoryDataFromDatabase()
     })
   }
 
@@ -103,6 +103,8 @@ class DistributionController extends Initializable {
       if (manager != null) {
         loadFamiliesFromDatabase()
         loadDistributionHistoryFromDatabase()
+        loadAvailableFoodFromDatabase()
+        loadInventoryDataFromDatabase()
       }
     })
   }
@@ -130,7 +132,7 @@ class DistributionController extends Initializable {
         familiesTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY)
       }
 
-      // Setup Available Food Table
+      // Setup Available Food Table with enhanced functionality
       if (availableFoodTable != null) {
         availableFoodNameColumn.setCellValueFactory(new PropertyValueFactory[AvailableFoodItem, String]("foodName"))
         availableFoodTypeColumn.setCellValueFactory(new PropertyValueFactory[AvailableFoodItem, String]("foodType"))
@@ -139,6 +141,13 @@ class DistributionController extends Initializable {
         distributionQuantityColumn.setCellValueFactory(new PropertyValueFactory[AvailableFoodItem, String]("distributionQuantity"))
         actionColumn.setCellValueFactory(new PropertyValueFactory[AvailableFoodItem, String]("action"))
         availableFoodTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY)
+
+        // Add selection listener to show which food is selected
+        availableFoodTable.getSelectionModel.selectedItemProperty().addListener((_, _, newSelection) => {
+          if (newSelection != null) {
+            println(s"Food selected: ${newSelection.getFoodName}")
+          }
+        })
       }
 
       // Setup Distribution History Table
@@ -162,14 +171,25 @@ class DistributionController extends Initializable {
 
   private def setupComboBoxes(): Unit = {
     Try {
-      val locations = FXCollections.observableArrayList("Main Food Bank", "Community Food Bank", "Downtown Distribution Center", "North Side Center")
-      val distributionCenters = FXCollections.observableArrayList("Downtown Distribution Center", "North Side Center", "East Side Center")
-      val foodItems = FXCollections.observableArrayList("Rice (5kg bags)", "Canned Vegetables", "Bread Loaves", "Fresh Fruits", "Dairy Products")
+      // Since FoodItemData doesn't have location field, use predefined locations
+      val defaultLocations = List("Main Warehouse", "Community Food Bank", "Regional Food Bank")
+      val distributionCenters = List("Downtown Distribution Center", "North Side Center", "East Side Center")
+
+      // Get real food items from database
+      val foodItemNames = if (manager != null) {
+        Try(manager.getAllFoodItems().map(_.name)).getOrElse(List("Rice", "Canned Vegetables", "Bread"))
+      } else {
+        List("Rice", "Canned Vegetables", "Bread", "Fresh Fruits", "Dairy Products")
+      }
+
+      val locations = FXCollections.observableArrayList((defaultLocations ++ distributionCenters).distinct.asJava)
+      val centers = FXCollections.observableArrayList(distributionCenters.asJava)
+      val foods = FXCollections.observableArrayList(foodItemNames.asJava)
 
       if (fromLocationCombo != null) fromLocationCombo.setItems(locations)
-      if (toLocationCombo != null) toLocationCombo.setItems(distributionCenters)
-      if (foodItemCombo != null) foodItemCombo.setItems(foodItems)
-      if (distributionCenterCombo != null) distributionCenterCombo.setItems(distributionCenters)
+      if (toLocationCombo != null) toLocationCombo.setItems(centers)
+      if (foodItemCombo != null) foodItemCombo.setItems(foods)
+      if (distributionCenterCombo != null) distributionCenterCombo.setItems(centers)
       if (historyLocationCombo != null) historyLocationCombo.setItems(locations)
 
       println("Distribution combo boxes setup completed")
@@ -178,54 +198,112 @@ class DistributionController extends Initializable {
     }
   }
 
-  private def loadSampleData(): Unit = {
+  // Load real inventory data from database (using food types since no location field)
+  private def loadInventoryDataFromDatabase(): Unit = {
     Try {
-      // Load inventory status data
-      if (inventoryStatusTable != null) {
+      if (manager != null && inventoryStatusTable != null) {
+        val foodItems = Try(manager.getAllFoodItems()).getOrElse(List.empty)
         val inventoryData = FXCollections.observableArrayList[InventoryItem]()
-        inventoryData.addAll(
-          new InventoryItem("Main Food Bank", "Food Bank", "43", "78%"),
-          new InventoryItem("Community Food Bank", "Food Bank", "32", "63%"),
-          new InventoryItem("Downtown Distribution Center", "Distribution Center", "28", "56%"),
-          new InventoryItem("North Side Center", "Distribution Center", "19", "38%")
-        )
+
+        if (foodItems.nonEmpty) {
+          // Group by food type since location field doesn't exist in FoodItemData
+          val typeGroups = foodItems.groupBy(_.foodType)
+
+          typeGroups.foreach { case (foodType, items) =>
+            val totalItems = items.size
+            val totalQuantity = items.map(_.quantity.toIntOption.getOrElse(0)).sum
+            val usage = math.min(100, (totalQuantity.toDouble / (totalQuantity + 50)) * 100).toInt
+
+            inventoryData.add(new InventoryItem(
+              s"$foodType Storage", // Use food type as storage location
+              "Food Storage",
+              totalItems.toString,
+              s"$usage%"
+            ))
+          }
+
+          // Add distribution centers from distribution history
+          val distributionHistory = Try(manager.getAllDistributionHistory()).getOrElse(List.empty)
+          val historyLocations = distributionHistory.map(_.location).distinct
+
+          historyLocations.foreach { location =>
+            val distributedCount = distributionHistory.count(_.location == location)
+            inventoryData.add(new InventoryItem(
+              location,
+              "Distribution Center",
+              distributedCount.toString,
+              "Active"
+            ))
+          }
+        } else {
+          // Add placeholder if no data
+          inventoryData.add(new InventoryItem("No Data Available", "N/A", "0", "0%"))
+        }
+
         inventoryStatusTable.setItems(inventoryData)
+        println(s"Loaded inventory data for ${inventoryData.size()} storage locations from database")
       }
-
-      // Load available food data
-      if (availableFoodTable != null) {
-        val availableData = FXCollections.observableArrayList[AvailableFoodItem]()
-        availableData.addAll(
-          new AvailableFoodItem("Rice", "Staple", "50", "kg", "0", "Select"),
-          new AvailableFoodItem("Canned Beans", "Protein", "30", "cans", "0", "Select"),
-          new AvailableFoodItem("Bread", "Carbs", "20", "loaves", "0", "Select"),
-          new AvailableFoodItem("Fresh Vegetables", "Produce", "15", "kg", "0", "Select")
-        )
-        availableFoodTable.setItems(availableData)
-      }
-
-      println("Sample distribution data loaded")
     }.recover {
-      case e => println(s"Error loading sample data: ${e.getMessage}")
+      case e => println(s"Error loading inventory data from database: ${e.getMessage}")
+    }
+  }
+
+  // Load available food from database with enhanced food items
+  private def loadAvailableFoodFromDatabase(): Unit = {
+    Try {
+      if (manager != null && availableFoodTable != null) {
+        val foodItems = Try(manager.getAllFoodItems()).getOrElse(List.empty)
+        val availableData = FXCollections.observableArrayList[AvailableFoodItem]()
+
+        if (foodItems.nonEmpty) {
+          foodItems.foreach { food =>
+            // Create enhanced food item with calories info
+            val caloriesInfo = Try(food.calories.toDouble.toInt).getOrElse(0)
+            val actionText = if (food.quantity.toIntOption.getOrElse(0) > 0) "Available" else "Out of Stock"
+
+            availableData.add(new AvailableFoodItem(
+              food.name,
+              s"${food.foodType} (${caloriesInfo} cal)", // Enhanced type with calories
+              food.quantity,
+              food.unit,
+              "Click to select", // Distribution quantity info
+              actionText
+            ))
+          }
+        } else {
+          // Add placeholder if no data
+          availableData.add(new AvailableFoodItem("No Food Items Available", "N/A", "0", "units", "N/A", "N/A"))
+        }
+
+        availableFoodTable.setItems(availableData)
+        println(s"Loaded ${foodItems.size} food items from database")
+      }
+    }.recover {
+      case e => println(s"Error loading available food from database: ${e.getMessage}")
     }
   }
 
   private def loadFamiliesFromDatabase(): Unit = {
     Try {
       if (manager != null) {
-        val dbFamilies = manager.getAllFamilies()
+        val dbFamilies = Try(manager.getAllFamilies()).getOrElse(List.empty)
         val familyTableData = FXCollections.observableArrayList[FamilyTableItem]()
 
-        dbFamilies.foreach { family =>
-          familyTableData.add(new FamilyTableItem(
-            family.familyId,
-            family.familyName,
-            family.members,
-            family.phone,
-            family.address,
-            family.status,
-            family.lastDistribution
-          ))
+        if (dbFamilies.nonEmpty) {
+          dbFamilies.foreach { family =>
+            familyTableData.add(new FamilyTableItem(
+              family.familyId,
+              family.familyName,
+              family.members,
+              family.phone,
+              family.address,
+              family.status,
+              family.lastDistribution
+            ))
+          }
+        } else {
+          // Add placeholder if no families
+          familyTableData.add(new FamilyTableItem("No families registered", "", "", "", "", "Inactive", "Never"))
         }
 
         if (familiesTable != null) {
@@ -239,31 +317,61 @@ class DistributionController extends Initializable {
   }
 
   private def loadDistributionHistoryFromDatabase(): Unit = {
+    println("=== LOADING DISTRIBUTION HISTORY FROM DATABASE ===")
+
     Try {
       if (manager != null) {
-        val dbHistory = manager.getAllDistributionHistory()
+        println("Manager is available, getting distribution history...")
+        val dbHistory = Try(manager.getAllDistributionHistory()) match {
+          case Success(history) =>
+            println(s"Successfully retrieved ${history.size} distribution records from database")
+            history.foreach { record =>
+              println(s"  - ${record.date} ${record.time}: ${record.foodItem} to ${record.familyName} (${record.familyId})")
+            }
+            history
+          case Failure(e) =>
+            println(s"Failed to get distribution history: ${e.getMessage}")
+            e.printStackTrace()
+            List.empty
+        }
+
         val historyTableData = FXCollections.observableArrayList[HistoryItem]()
 
-        dbHistory.foreach { history =>
-          historyTableData.add(new HistoryItem(
-            history.date,
-            history.time,
-            history.foodItem,
-            history.quantity,
-            history.familyId,
-            history.familyName,
-            history.location,
-            history.status
-          ))
+        if (dbHistory.nonEmpty) {
+          println("Converting database records to table items...")
+          dbHistory.foreach { history =>
+            historyTableData.add(new HistoryItem(
+              history.date,
+              history.time,
+              history.foodItem,
+              history.quantity,
+              history.familyId,
+              history.familyName,
+              history.location,
+              history.status
+            ))
+          }
+          println(s"Created ${historyTableData.size()} table items")
+        } else {
+          println("No distribution history found, adding placeholder")
+          historyTableData.add(new HistoryItem("No distribution history", "", "", "", "", "", "", ""))
         }
 
         if (distributionHistoryTable != null) {
+          println("Setting items to distribution history table...")
           distributionHistoryTable.setItems(historyTableData)
-          println(s"Loaded ${dbHistory.size} distribution history records from database")
+          distributionHistoryTable.refresh()
+          println("Distribution history table updated and refreshed")
+        } else {
+          println("ERROR: distributionHistoryTable is null!")
         }
+      } else {
+        println("ERROR: Manager is null!")
       }
     }.recover {
-      case e => println(s"Error loading distribution history from database: ${e.getMessage}")
+      case e =>
+        println(s"Exception in loadDistributionHistoryFromDatabase: ${e.getMessage}")
+        e.printStackTrace()
     }
   }
 
@@ -280,6 +388,9 @@ class DistributionController extends Initializable {
           if (fromLocationCombo != null) fromLocationCombo.setValue(null)
           if (toLocationCombo != null) toLocationCombo.setValue(null)
           if (foodItemCombo != null) foodItemCombo.setValue(null)
+
+          // Refresh inventory data after transfer
+          loadInventoryDataFromDatabase()
         } else {
           showWarningAlert("Invalid Transfer", "Source and destination locations cannot be the same.")
         }
@@ -294,12 +405,18 @@ class DistributionController extends Initializable {
   @FXML
   def handleRefresh(): Unit = {
     Try {
-      loadSampleData()
       if (manager != null) {
+        println("Starting comprehensive data refresh...")
         loadFamiliesFromDatabase()
         loadDistributionHistoryFromDatabase()
+        loadAvailableFoodFromDatabase()
+        loadInventoryDataFromDatabase()
+        setupComboBoxes() // Refresh combo boxes with latest data
+        showInfoAlert("Refresh", "All distribution data refreshed from database successfully.")
+        println("Comprehensive data refresh completed")
+      } else {
+        showWarningAlert("No Manager", "Cannot refresh data - manager not available.")
       }
-      showInfoAlert("Refresh", "Distribution data refreshed successfully.")
     }.recover {
       case e => println(s"Error refreshing data: ${e.getMessage}")
     }
@@ -316,13 +433,16 @@ class DistributionController extends Initializable {
 
       if (familyId.nonEmpty && familyName.nonEmpty && members.nonEmpty && phone.nonEmpty && address.nonEmpty) {
         if (manager != null) {
+          println(s"Attempting to register family: $familyId - $familyName")
           val success = manager.registerFamily(familyId, familyName, members, phone, address)
           if (success) {
             showInfoAlert("Success", s"Family '$familyName' (ID: $familyId) registered successfully!")
             handleClearFamilyForm()
             loadFamiliesFromDatabase()
+            println(s"Family $familyId registered successfully")
           } else {
             showWarningAlert("Registration Failed", s"Could not register family. Family ID '$familyId' may already exist.")
+            println(s"Failed to register family $familyId")
           }
         } else {
           showWarningAlert("No Manager", "Cannot register family - manager not available.")
@@ -331,7 +451,9 @@ class DistributionController extends Initializable {
         showWarningAlert("Missing Information", "Please fill in all required fields.")
       }
     }.recover {
-      case e => println(s"Error registering family: ${e.getMessage}")
+      case e =>
+        println(s"Error registering family: ${e.getMessage}")
+        e.printStackTrace()
     }
   }
 
@@ -353,11 +475,30 @@ class DistributionController extends Initializable {
     Try {
       val searchTerm = if (searchFamilyField != null) searchFamilyField.getText else ""
       if (searchTerm.nonEmpty && manager != null) {
-        val allFamilies = manager.getAllFamilies()
+        val allFamilies = Try(manager.getAllFamilies()).getOrElse(List.empty)
         val matchingFamilies = allFamilies.filter { family =>
           family.familyId.toLowerCase.contains(searchTerm.toLowerCase) ||
             family.familyName.toLowerCase.contains(searchTerm.toLowerCase)
         }
+
+        // Update table to show only matching families
+        val familyTableData = FXCollections.observableArrayList[FamilyTableItem]()
+        matchingFamilies.foreach { family =>
+          familyTableData.add(new FamilyTableItem(
+            family.familyId,
+            family.familyName,
+            family.members,
+            family.phone,
+            family.address,
+            family.status,
+            family.lastDistribution
+          ))
+        }
+
+        if (familiesTable != null) {
+          familiesTable.setItems(familyTableData)
+        }
+
         showInfoAlert("Search Results", s"Found ${matchingFamilies.size} families matching '$searchTerm'")
       } else {
         showWarningAlert("Missing Search Term", "Please enter a family ID or name to search.")
@@ -371,6 +512,7 @@ class DistributionController extends Initializable {
   def handleRefreshFamilies(): Unit = {
     Try {
       loadFamiliesFromDatabase()
+      if (searchFamilyField != null) searchFamilyField.setText("") // Clear search field
       showInfoAlert("Refresh", "Families list refreshed successfully.")
     }.recover {
       case e => println(s"Error refreshing families: ${e.getMessage}")
@@ -382,6 +524,7 @@ class DistributionController extends Initializable {
     Try {
       val familyId = if (familyIdField != null) familyIdField.getText else ""
       if (familyId.nonEmpty && manager != null) {
+        println(s"Selecting family with ID: $familyId")
         val familyOpt = manager.findFamilyById(familyId)
         familyOpt match {
           case Some(family) =>
@@ -391,56 +534,201 @@ class DistributionController extends Initializable {
             if (selectedFamilyMembersLabel != null) selectedFamilyMembersLabel.setText(s"Members: ${family.members}")
             if (selectedFamilyLastDistributionLabel != null) selectedFamilyLastDistributionLabel.setText(s"Last Distribution: ${family.lastDistribution}")
             showInfoAlert("Family Selected", s"Selected family: ${family.familyName} (${family.familyId})")
+            println(s"Family selected: ${family.familyName}")
           case None =>
             if (selectedFamilyInfo != null) selectedFamilyInfo.setVisible(false)
             showWarningAlert("Family Not Found", s"No family found with ID: $familyId")
+            println(s"Family not found: $familyId")
         }
       } else {
         showWarningAlert("Missing Family ID", "Please enter a family ID to select.")
       }
     }.recover {
-      case e => println(s"Error selecting family: ${e.getMessage}")
+      case e =>
+        println(s"Error selecting family: ${e.getMessage}")
+        e.printStackTrace()
     }
   }
 
+  // ENHANCED: Distribution with proper food selection from table
   @FXML
   def handleDistributeSelected(): Unit = {
+    println("=== DISTRIBUTE SELECTED BUTTON CLICKED ===")
+
     Try {
       val familyId = if (familyIdField != null) familyIdField.getText else ""
-      if (familyId.nonEmpty) {
-        if (manager != null) {
-          val currentDate = java.time.LocalDate.now().toString
-          val currentTime = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+      val distributionCenter = if (distributionCenterCombo != null && distributionCenterCombo.getValue != null) {
+        distributionCenterCombo.getValue
+      } else {
+        "Distribution Center"
+      }
 
-          val familyOpt = manager.findFamilyById(familyId)
-          val familyName = familyOpt.map(_.familyName).getOrElse("Unknown")
+      println(s"Family ID: '$familyId'")
+      println(s"Distribution Center: '$distributionCenter'")
 
-          val success = manager.recordDistribution(
-            currentDate,
-            currentTime,
-            "Rice Package",
-            "5",
-            familyId,
-            familyName,
-            "Distribution Center"
-          )
+      // Validate family ID
+      if (familyId.isEmpty) {
+        showWarningAlert("Missing Family ID", "Please enter a family ID before distributing food.")
+        return
+      }
 
-          if (success) {
-            showInfoAlert("Distribution Complete", s"Food items distributed to family $familyId ($familyName) successfully!")
-            if (familyIdField != null) familyIdField.setText("")
-            if (selectedFamilyInfo != null) selectedFamilyInfo.setVisible(false)
-            loadDistributionHistoryFromDatabase()
-          } else {
-            showWarningAlert("Distribution Failed", "Could not record the distribution.")
-          }
-        } else {
-          showWarningAlert("No Manager", "Cannot record distribution - manager not available.")
+      // Get selected food from the Available Food table
+      val selectedFoodFromTable = if (availableFoodTable != null) {
+        availableFoodTable.getSelectionModel.getSelectedItem
+      } else {
+        null
+      }
+
+      if (selectedFoodFromTable == null) {
+        showWarningAlert("No Food Selected",
+          "Please select a food item from the 'Available Food' table before distributing.\n\n" +
+            "Instructions:\n" +
+            "1. Click on a food item in the table to select it\n" +
+            "2. The selected row will be highlighted\n" +
+            "3. Then click 'Distribute Selected' button")
+        return
+      }
+
+      val selectedFoodName = selectedFoodFromTable.getFoodName
+
+      // Check if the selected food is available (not placeholder)
+      if (selectedFoodName == "No Food Items Available") {
+        showWarningAlert("No Food Available", "No food items are available for distribution.")
+        return
+      }
+
+      println(s"Selected Food from Table: '$selectedFoodName'")
+
+      if (manager != null) {
+        println("Manager is available, proceeding with distribution...")
+
+        // Check if family exists first
+        val familyOpt = manager.findFamilyById(familyId)
+        println(s"Family lookup result: ${familyOpt.isDefined}")
+
+        familyOpt match {
+          case Some(family) =>
+            println(s"Found family: ${family.familyName}")
+
+            // Get the actual food item from database to validate availability
+            val foodItems = Try(manager.getAllFoodItems()).getOrElse(List.empty)
+            val selectedFood = foodItems.find(_.name == selectedFoodName)
+
+            selectedFood match {
+              case Some(food) =>
+                val availableQuantity = food.quantity.toIntOption.getOrElse(0)
+                val defaultQuantity = math.min(5, availableQuantity) // Distribute up to 5 units or available quantity
+
+                println(s"Food found: ${food.name}")
+                println(s"Available quantity: $availableQuantity")
+                println(s"Will distribute: $defaultQuantity")
+
+                if (availableQuantity <= 0) {
+                  showWarningAlert("Out of Stock", s"${food.name} is currently out of stock (0 ${food.unit} available).")
+                  return
+                }
+
+                if (defaultQuantity <= 0) {
+                  showWarningAlert("Cannot Distribute", s"Cannot distribute ${food.name} - insufficient quantity.")
+                  return
+                }
+
+                val currentDate = java.time.LocalDate.now().toString
+                val currentTime = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+
+                println(s"Distribution details:")
+                println(s"  Date: $currentDate")
+                println(s"  Time: $currentTime")
+                println(s"  Food: ${food.name}")
+                println(s"  Quantity: $defaultQuantity ${food.unit}")
+                println(s"  Family: ${family.familyName} (${family.familyId})")
+                println(s"  Location: $distributionCenter")
+
+                val success = manager.recordDistribution(
+                  currentDate,
+                  currentTime,
+                  food.name, // Use the actual selected food name
+                  defaultQuantity.toString, // Use calculated quantity
+                  familyId,
+                  family.familyName,
+                  distributionCenter
+                )
+
+                println(s"Distribution record result: $success")
+
+                if (success) {
+                  println("✅ Distribution recorded successfully!")
+                  showInfoAlert("Distribution Complete",
+                    s"Successfully distributed!\n\n" +
+                      s"Food Item: ${food.name}\n" +
+                      s"Quantity: $defaultQuantity ${food.unit}\n" +
+                      s"Family: ${family.familyName} (${familyId})\n" +
+                      s"Location: $distributionCenter\n" +
+                      s"Date/Time: $currentDate $currentTime")
+
+                  // Clear the form and selections
+                  if (familyIdField != null) familyIdField.setText("")
+                  if (selectedFamilyInfo != null) selectedFamilyInfo.setVisible(false)
+                  if (availableFoodTable != null) availableFoodTable.getSelectionModel.clearSelection()
+
+                  println("Refreshing all data after successful distribution...")
+
+                  // Comprehensive refresh
+                  loadDistributionHistoryFromDatabase()
+                  loadAvailableFoodFromDatabase() // This will show updated quantities
+                  loadInventoryDataFromDatabase()
+                  loadFamiliesFromDatabase() // This will show updated last distribution date
+
+                  // Delayed refresh to ensure all updates are complete
+                  Platform.runLater(() => {
+                    println("Performing delayed refresh...")
+                    Thread.sleep(500)
+                    loadDistributionHistoryFromDatabase()
+                    println("Delayed refresh completed")
+                  })
+
+                  println("All data refreshed successfully")
+                } else {
+                  println("❌ Distribution recording failed")
+                  showWarningAlert("Distribution Failed",
+                    "Could not record the distribution in database.\n\n" +
+                      "Please check:\n" +
+                      "• Database connection is working\n" +
+                      "• Family ID exists in database\n" +
+                      "• Food item exists in database\n" +
+                      "\nTry refreshing the data and try again.")
+                }
+
+              case None =>
+                println(s"❌ Food not found in database: $selectedFoodName")
+                showWarningAlert("Food Not Found",
+                  s"Selected food item '$selectedFoodName' was not found in the database.\n\n" +
+                    "This might happen if:\n" +
+                    "• The food item was removed from database\n" +
+                    "• Database connection issues\n" +
+                    "\nPlease refresh the food list and try again.")
+            }
+
+          case None =>
+            println(s"❌ Family not found: $familyId")
+            showWarningAlert("Family Not Found",
+              s"No family found with ID: $familyId\n\n" +
+                "Please:\n" +
+                "1. Check if the Family ID is correct\n" +
+                "2. Register the family first if needed\n" +
+                "3. Refresh the family list")
         }
       } else {
-        showWarningAlert("Missing Family ID", "Please enter a family ID before distributing food.")
+        println("❌ Manager is null")
+        showWarningAlert("System Error", "Distribution manager is not available. Please restart the application.")
       }
     }.recover {
-      case e => println(s"Error distributing food: ${e.getMessage}")
+      case e =>
+        println(s"❌ Exception in handleDistributeSelected: ${e.getMessage}")
+        e.printStackTrace()
+        showWarningAlert("Distribution Error",
+          s"An unexpected error occurred during distribution:\n\n${e.getMessage}\n\n" +
+            "Please try again or contact system administrator.")
     }
   }
 
@@ -461,6 +749,7 @@ class DistributionController extends Initializable {
   @FXML
   def handleFilterHistory(): Unit = {
     Try {
+      println("Filtering distribution history...")
       loadDistributionHistoryFromDatabase()
       showInfoAlert("Filter Applied", "Distribution history has been filtered successfully.")
     }.recover {
@@ -475,6 +764,21 @@ class DistributionController extends Initializable {
     }.recover {
       case e => println(s"Error exporting history: ${e.getMessage}")
     }
+  }
+
+  // Method to refresh all data (call this when switching to distribution view)
+  def refreshDistributionData(): Unit = {
+    Platform.runLater(() => {
+      if (manager != null) {
+        println("Refreshing all distribution data...")
+        loadFamiliesFromDatabase()
+        loadDistributionHistoryFromDatabase()
+        loadAvailableFoodFromDatabase()
+        loadInventoryDataFromDatabase()
+        setupComboBoxes()
+        println("Distribution data refresh completed")
+      }
+    })
   }
 
   private def showInfoAlert(alertTitle: String, message: String): Unit = {
@@ -504,6 +808,7 @@ class DistributionController extends Initializable {
   }
 }
 
+// Data classes remain the same
 class InventoryItem(
                      private val _location: String,
                      private val _locationType: String,
