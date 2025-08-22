@@ -1,410 +1,745 @@
-/* ===== MAIN LAYOUT STYLES ===== */
+/* Root Layout and Menu Bar Styles */
 .root {
-    -fx-font-family: "Arial";
-    -fx-background-color: #f4f4f4;
-}
-
-/* Header Styles */
-.header {
-    -fx-background-color: #2c3e50;
-    -fx-text-fill: white;
-}
-
-.main-title {
-    -fx-font-family: "Arial";
-    -fx-font-weight: bold;
-    -fx-font-size: 28px;
-    -fx-text-fill: white;
-}
-
-.subtitle {
-    -fx-font-family: "Arial";
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
     -fx-font-size: 14px;
-    -fx-text-fill: #cccccc;
+    -fx-background-color: #f5f5f5;
 }
 
-/* Sidebar Styles */
-.sidebar {
-    -fx-background-color: #34495e;
+/* Menu Bar Styling */
+.menu-bar {
+    -fx-background-color: #2c3e50;
+    -fx-border-color: #34495e;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 2 8 2 8;
 }
 
-.nav-section-title {
-    -fx-font-family: "Arial";
-    -fx-font-weight: bold;
-    -fx-font-size: 10px;
-    -fx-text-fill: #cccccc;
-}
-
-.nav-button {
-    -fx-background-color: #3498db;
+.menu-bar .label {
     -fx-text-fill: white;
-    -fx-font-size: 12px;
-    -fx-background-radius: 4px;
-    -fx-border-radius: 4px;
-    -fx-cursor: hand;
+    -fx-font-weight: normal;
+    -fx-font-size: 13px;
 }
 
-.nav-button:hover {
-    -fx-background-color: #2980b9;
-}
-
-.nav-button:pressed {
-    -fx-background-color: #21618c;
-}
-
-.stats-panel {
+.menu-bar .menu {
     -fx-background-color: transparent;
 }
 
-.stats-label {
-    -fx-font-family: "Arial";
-    -fx-font-size: 10px;
+.menu-bar .menu:hover,
+.menu-bar .menu:focused,
+.menu-bar .menu:showing {
+    -fx-background-color: #34495e;
+    -fx-background-radius: 3;
+}
+
+.menu-bar .menu .label {
     -fx-text-fill: white;
 }
 
-.content-area {
-    -fx-background-color: #f4f4f4;
+.menu-bar .menu:hover .label,
+.menu-bar .menu:focused .label,
+.menu-bar .menu:showing .label {
+    -fx-text-fill: #ecf0f1;
 }
 
-/* ===== PAGE CONTENT STYLES ===== */
-.dashboard-content {
-    -fx-background-color: #f4f4f4;
+/* Context Menu and Menu Item Styling */
+.context-menu {
+    -fx-background-color: #2c3e50;
+    -fx-border-color: #34495e;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 6, 0, 0, 2);
 }
 
-.tab-content {
-    -fx-background-color: #ffffff;
-    -fx-padding: 20px;
+.menu-item {
+    -fx-background-color: transparent;
+    -fx-padding: 8 16 8 16;
 }
 
-.page-title {
-    -fx-font-family: "Arial";
-    -fx-font-weight: bold;
-    -fx-font-size: 24px;
-    -fx-text-fill: #34495e;
+.menu-item .label {
+    -fx-text-fill: #ecf0f1;
+    -fx-font-size: 13px;
 }
 
-.section-title {
-    -fx-font-family: "Arial";
-    -fx-font-weight: bold;
-    -fx-font-size: 18px;
-    -fx-text-fill: #34495e;
-}
-
-.alerts-title {
-    -fx-font-family: "Arial";
-    -fx-font-weight: bold;
-    -fx-font-size: 18px;
-    -fx-text-fill: #c0392b;
-}
-
-.chart-title {
-    -fx-font-family: "Arial";
-    -fx-font-weight: bold;
-    -fx-font-size: 14px;
-    -fx-text-fill: #34495e;
-}
-
-.section-separator {
-    -fx-background-color: #bdc3c7;
-}
-
-/* ===== CARD STYLES ===== */
-.card {
-    -fx-background-radius: 8px;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 5, 0, 0, 2);
-}
-
-.card-blue {
+.menu-item:hover,
+.menu-item:focused {
     -fx-background-color: #3498db;
 }
 
-.card-green {
-    -fx-background-color: #27ae60;
-}
-
-.card-red {
-    -fx-background-color: #e74c3c;
-}
-
-.card-orange {
-    -fx-background-color: #f39c12;
-}
-
-.card-purple {
-    -fx-background-color: #9b59b6;
-}
-
-.card-teal {
-    -fx-background-color: #1abc9c;
-}
-
-.card-warning {
-    -fx-background-color: #e67e22;
-}
-
-.card-danger {
-    -fx-background-color: #c0392b;
-}
-
-.card-value {
-    -fx-font-family: "Arial";
-    -fx-font-weight: bold;
-    -fx-font-size: 32px;
+.menu-item:hover .label,
+.menu-item:focused .label {
     -fx-text-fill: white;
 }
 
-.card-title {
-    -fx-font-family: "Arial";
+.separator-menu-item .line {
+    -fx-border-color: #34495e;
+    -fx-border-width: 1 0 0 0;
+    -fx-border-insets: 2 10 2 10;
+}
+
+/* Additional menu styling for better visibility */
+.menu .context-menu {
+    -fx-background-color: #2c3e50;
+}
+
+.menu .menu-item {
+    -fx-background-color: transparent;
+}
+
+.menu .menu-item .label {
+    -fx-text-fill: #ecf0f1;
+}
+
+.menu .menu-item:hover {
+    -fx-background-color: #3498db;
+}
+
+.menu .menu-item:hover .label {
+    -fx-text-fill: white;
+}
+
+/* Submenu styling */
+.menu .menu {
+    -fx-background-color: #2c3e50;
+}
+
+.menu .menu .label {
+    -fx-text-fill: #ecf0f1;
+}
+
+.menu .menu:hover {
+    -fx-background-color: #3498db;
+}
+
+.menu .menu:hover .label {
+    -fx-text-fill: white;
+}
+
+/* Main Application Layout */
+.main-container {
+    -fx-background-color: #ecf0f1;
+}
+
+/* Sidebar Styling */
+.sidebar {
+    -fx-background-color: #34495e;
+    -fx-border-color: #2c3e50;
+    -fx-border-width: 0 1 0 0;
+    -fx-min-width: 200px;
+    -fx-max-width: 200px;
+    -fx-pref-width: 200px;
+}
+
+.sidebar-title {
+    -fx-text-fill: #ecf0f1;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-padding: 20 15 10 15;
+    -fx-alignment: center;
+}
+
+.sidebar-subtitle {
+    -fx-text-fill: #bdc3c7;
     -fx-font-size: 12px;
-    -fx-text-fill: white;
-    -fx-text-alignment: center;
+    -fx-padding: 0 15 20 15;
+    -fx-alignment: center;
 }
 
-/* Stats and Summary Cards */
-.stats-value {
-    -fx-font-family: "Arial";
-    -fx-font-weight: bold;
-    -fx-font-size: 18px;
-    -fx-text-fill: white;
-}
-
-.stats-title {
-    -fx-font-family: "Arial";
-    -fx-font-size: 10px;
-    -fx-text-fill: white;
-    -fx-text-alignment: center;
-}
-
-.summary-value {
-    -fx-font-family: "Arial";
-    -fx-font-weight: bold;
-    -fx-font-size: 20px;
-    -fx-text-fill: white;
-}
-
-.summary-title {
-    -fx-font-family: "Arial";
-    -fx-font-size: 10px;
-    -fx-text-fill: white;
-    -fx-text-alignment: center;
-}
-
-/* Nutrition Cards */
-.nutrition-value {
-    -fx-font-family: "Arial";
-    -fx-font-weight: bold;
-    -fx-font-size: 18px;
-    -fx-text-fill: white;
-}
-
-.nutrition-title {
-    -fx-font-family: "Arial";
-    -fx-font-size: 10px;
-    -fx-text-fill: white;
-    -fx-text-alignment: center;
-}
-
-.nutrition-value-small {
-    -fx-font-family: "Arial";
-    -fx-font-weight: bold;
+/* Navigation Buttons */
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #ecf0f1;
     -fx-font-size: 14px;
-    -fx-text-fill: white;
-}
-
-.nutrition-title-small {
-    -fx-font-family: "Arial";
-    -fx-font-size: 9px;
-    -fx-text-fill: white;
-    -fx-text-alignment: center;
-}
-
-/* ===== BUTTON STYLES ===== */
-.primary-button {
-    -fx-background-color: #27ae60;
-    -fx-text-fill: white;
-    -fx-font-size: 14px;
-    -fx-background-radius: 4px;
-    -fx-border-radius: 4px;
+    -fx-font-weight: normal;
+    -fx-padding: 12 20 12 20;
+    -fx-alignment: center-left;
+    -fx-border-width: 0;
+    -fx-background-radius: 0;
     -fx-cursor: hand;
-    -fx-padding: 8px 16px;
+    -fx-min-width: 200px;
+    -fx-max-width: 200px;
+    -fx-pref-width: 200px;
+}
+
+.nav-button:hover {
+    -fx-background-color: #2c3e50;
+    -fx-text-fill: #3498db;
+}
+
+.nav-button-active {
+    -fx-background-color: #3498db;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 12 20 12 20;
+    -fx-alignment: center-left;
+    -fx-border-width: 0;
+    -fx-background-radius: 0;
+    -fx-cursor: hand;
+    -fx-min-width: 200px;
+    -fx-max-width: 200px;
+    -fx-pref-width: 200px;
+}
+
+.nav-button-active:hover {
+    -fx-background-color: #2980b9;
+    -fx-text-fill: white;
+}
+
+/* Content Area */
+.content-area {
+    -fx-background-color: white;
+    -fx-padding: 0;
+}
+
+/* =============================================================================
+   COMPREHENSIVE RESPONSIVE TABLES FOR ALL VIEWS
+   ============================================================================= */
+
+/* Global Table Responsiveness */
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #e1e8ed;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-table-cell-border-color: transparent;
+
+    /* CRITICAL: Make tables fill available space */
+    -fx-max-width: Infinity;
+    -fx-pref-width: -1;
+    -fx-min-width: 0;
+
+    /* CRITICAL: Enable responsive column resizing */
+    -fx-column-resize-policy: constrained-resize;
+}
+
+/* Table Headers */
+.table-view .column-header-background {
+    -fx-background-color: #f8f9fa;
+    -fx-border-color: #e9ecef;
+    -fx-border-width: 0 0 2 0;
+    -fx-background-radius: 6 6 0 0;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-text-fill: #495057;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-padding: 12 8 12 8;
+    -fx-alignment: center-left;
+}
+
+/* Table Cells */
+.table-view .table-cell {
+    -fx-border-color: transparent;
+    -fx-padding: 10 8 10 8;
+    -fx-text-fill: #495057;
+    -fx-font-size: 12px;
+    -fx-alignment: center-left;
+    -fx-border-width: 0 0 1 0;
+    -fx-border-color: #f8f9fa;
+    -fx-wrap-text: true;
+}
+
+/* Table Rows */
+.table-row-cell {
+    -fx-background-color: white;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #f8f9fa;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #e3f2fd;
+    -fx-text-fill: #1976d2;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: #f5f5f5;
+}
+
+/* =============================================================================
+   CONTAINER CLASSES FOR RESPONSIVE BEHAVIOR
+   ============================================================================= */
+
+/* Make any container fill the available width */
+.fill-width {
+    -fx-max-width: Infinity;
+    -fx-pref-width: -1;
+    -fx-min-width: 0;
+    -fx-hgrow: always;
+}
+
+/* Make any container fill the available height */
+.fill-height {
+    -fx-max-height: Infinity;
+    -fx-pref-height: -1;
+    -fx-min-height: 0;
+    -fx-vgrow: always;
+}
+
+/* Combination: fill both width and height */
+.fill-space {
+    -fx-max-width: Infinity;
+    -fx-pref-width: -1;
+    -fx-min-width: 0;
+    -fx-hgrow: always;
+    -fx-max-height: Infinity;
+    -fx-pref-height: -1;
+    -fx-min-height: 0;
+    -fx-vgrow: always;
+}
+
+/* Table container that ensures proper responsive behavior */
+.responsive-table-container {
+    -fx-max-width: Infinity;
+    -fx-pref-width: -1;
+    -fx-min-width: 0;
+    -fx-hgrow: always;
+    -fx-max-height: Infinity;
+    -fx-pref-height: -1;
+    -fx-min-height: 200;
+    -fx-vgrow: always;
+    -fx-padding: 0;
+    -fx-spacing: 0;
+}
+
+/* =============================================================================
+   SCROLLPANE RESPONSIVENESS
+   ============================================================================= */
+
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-hbar-policy: as-needed;
+    -fx-vbar-policy: as-needed;
+    -fx-fit-to-width: true;
+    -fx-fit-to-height: true;
+
+    /* Make ScrollPane responsive */
+    -fx-max-width: Infinity;
+    -fx-pref-width: -1;
+    -fx-min-width: 0;
+    -fx-max-height: Infinity;
+    -fx-pref-height: -1;
+    -fx-min-height: 0;
+}
+
+.scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane .content {
+    -fx-background-color: transparent;
+}
+
+/* =============================================================================
+   TABPANE RESPONSIVENESS (For Food Management, Distribution, Reports)
+   ============================================================================= */
+
+.tab-pane {
+    -fx-max-width: Infinity;
+    -fx-pref-width: -1;
+    -fx-min-width: 0;
+    -fx-max-height: Infinity;
+    -fx-pref-height: -1;
+    -fx-min-height: 0;
+}
+
+.tab-pane .tab-content-area {
+    -fx-max-width: Infinity;
+    -fx-pref-width: -1;
+    -fx-min-width: 0;
+    -fx-max-height: Infinity;
+    -fx-pref-height: -1;
+    -fx-min-height: 0;
+    -fx-padding: 10;
+}
+
+.tab-pane .tab-header-area {
+    -fx-padding: 0 0 0 0;
+}
+
+/* =============================================================================
+   SPECIFIC VIEW CONTAINERS
+   ============================================================================= */
+
+/* Dashboard containers */
+.dashboard-container {
+    -fx-background-color: #f8f9fa;
+    -fx-padding: 20;
+    -fx-max-width: Infinity;
+    -fx-pref-width: -1;
+    -fx-min-width: 0;
+}
+
+.dashboard-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2c3e50;
+    -fx-padding: 0 0 10 0;
+    -fx-alignment: center;
+}
+
+.dashboard-subtitle {
+    -fx-font-size: 16px;
+    -fx-text-fill: #7f8c8d;
+    -fx-padding: 0 0 30 0;
+    -fx-alignment: center;
+}
+
+/* Enhanced Stats Cards with borders and better spacing */
+.stats-grid {
+    -fx-hgap: 20;
+    -fx-vgap: 20;
+    -fx-padding: 0 0 30 0;
+    -fx-alignment: center;
+}
+
+.stats-card {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: #e1e8ed;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 8, 0, 0, 2);
+    -fx-padding: 25 20 25 20;
+    -fx-spacing: 12;
+    -fx-alignment: center;
+    -fx-min-height: 140;
+    -fx-pref-height: 140;
+    -fx-min-width: 200;
+    -fx-pref-width: 250;
+}
+
+.stats-card:hover {
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 12, 0, 0, 4);
+    -fx-border-color: #3498db;
+    -fx-cursor: hand;
+}
+
+.stats-number {
+    -fx-font-size: 42px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2c3e50;
+}
+
+.stats-label {
+    -fx-font-size: 15px;
+    -fx-font-weight: 500;
+    -fx-text-fill: #7f8c8d;
+    -fx-text-alignment: center;
+    -fx-wrap-text: true;
+}
+
+/* Color variations for different stats */
+.stats-card-primary .stats-number {
+    -fx-text-fill: #3498db;
+}
+
+.stats-card-success .stats-number {
+    -fx-text-fill: #27ae60;
+}
+
+.stats-card-warning .stats-number {
+    -fx-text-fill: #f39c12;
+}
+
+.stats-card-danger .stats-number {
+    -fx-text-fill: #e74c3c;
+}
+
+/* Activity Section Styling */
+.activity-section {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: #e1e8ed;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 8, 0, 0, 2);
+    -fx-padding: 25;
+    -fx-spacing: 15;
+    -fx-margin: 0 0 20 0;
+}
+
+.activity-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2c3e50;
+    -fx-padding: 0 0 15 0;
+}
+
+.activity-content {
+    -fx-background-color: #f8f9fa;
+    -fx-background-radius: 8;
+    -fx-border-color: #e9ecef;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-padding: 20;
+    -fx-min-height: 120;
+    -fx-pref-height: 120;
+}
+
+.activity-text {
+    -fx-font-size: 14px;
+    -fx-text-fill: #6c757d;
+    -fx-wrap-text: true;
+}
+
+/* System Alerts Section */
+.alerts-section {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: #e1e8ed;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 8, 0, 0, 2);
+    -fx-padding: 25;
+    -fx-spacing: 15;
+}
+
+.alerts-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2c3e50;
+    -fx-padding: 0 0 15 0;
+}
+
+.alert-item {
+    -fx-background-color: #fff3cd;
+    -fx-border-color: #ffeaa7;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 12 16 12 16;
+    -fx-spacing: 8;
+}
+
+.alert-warning {
+    -fx-background-color: #fff3cd;
+    -fx-border-color: #ffeaa7;
+}
+
+.alert-danger {
+    -fx-background-color: #f8d7da;
+    -fx-border-color: #f5c6cb;
+}
+
+.alert-info {
+    -fx-background-color: #d1ecf1;
+    -fx-border-color: #bee5eb;
+}
+
+.alert-text {
+    -fx-font-size: 14px;
+    -fx-text-fill: #856404;
+    -fx-wrap-text: true;
+}
+
+.alert-danger .alert-text {
+    -fx-text-fill: #721c24;
+}
+
+.alert-info .alert-text {
+    -fx-text-fill: #0c5460;
+}
+
+/* Enhanced responsive behavior */
+.responsive-container {
+    -fx-hgrow: always;
+    -fx-vgrow: always;
+}
+
+/* Make VBox responsive */
+.responsive-vbox {
+    -fx-max-width: Infinity;
+    -fx-pref-width: -1;
+    -fx-min-width: 0;
+    -fx-fill-width: true;
+}
+
+/* Make HBox responsive */
+.responsive-hbox {
+    -fx-max-width: Infinity;
+    -fx-pref-width: -1;
+    -fx-min-width: 0;
+    -fx-fill-height: true;
+}
+
+/* Filters and Controls Responsiveness */
+.filter-container {
+    -fx-max-width: Infinity;
+    -fx-pref-width: -1;
+    -fx-spacing: 10;
+    -fx-padding: 10;
+    -fx-alignment: center-left;
+}
+
+.search-field {
+    -fx-max-width: Infinity;
+    -fx-pref-width: 300;
+    -fx-min-width: 150;
+}
+
+.filter-combo {
+    -fx-min-width: 120;
+    -fx-pref-width: 150;
+}
+
+.table-button {
+    -fx-min-width: 80;
+    -fx-pref-width: 100;
+}
+
+/* Layout Priority Classes */
+.grow-priority-high {
+    -fx-hgrow: always;
+    -fx-vgrow: always;
+    -fx-max-width: Infinity;
+    -fx-max-height: Infinity;
+}
+
+.grow-priority-medium {
+    -fx-hgrow: sometimes;
+    -fx-vgrow: sometimes;
+    -fx-max-width: Infinity;
+    -fx-max-height: Infinity;
+}
+
+.grow-priority-low {
+    -fx-hgrow: never;
+    -fx-vgrow: never;
+    -fx-min-width: -1;
+    -fx-min-height: -1;
+}
+
+/* Forms */
+.form-container {
+    -fx-background-color: white;
+    -fx-padding: 20;
+    -fx-spacing: 15;
+    -fx-background-radius: 8;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 4, 0, 0, 2);
+}
+
+.form-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2c3e50;
+    -fx-padding: 0 0 20 0;
+}
+
+.form-label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #34495e;
+    -fx-padding: 0 0 5 0;
+}
+
+.text-field, .text-area, .combo-box {
+    -fx-background-color: white;
+    -fx-border-color: #bdc3c7;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 8 12 8 12;
+    -fx-font-size: 14px;
+    -fx-text-fill: #2c3e50;
+}
+
+.text-field:focused, .text-area:focused, .combo-box:focused {
+    -fx-border-color: #3498db;
+    -fx-border-width: 2;
+}
+
+/* Buttons */
+.primary-button {
+    -fx-background-color: #3498db;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 20 10 20;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 2, 0, 0, 1);
 }
 
 .primary-button:hover {
-    -fx-background-color: #229954;
+    -fx-background-color: #2980b9;
 }
 
 .primary-button:pressed {
-    -fx-background-color: #1e8449;
+    -fx-background-color: #21618c;
 }
 
 .secondary-button {
     -fx-background-color: #95a5a6;
     -fx-text-fill: white;
     -fx-font-size: 14px;
-    -fx-background-radius: 4px;
-    -fx-border-radius: 4px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 20 10 20;
+    -fx-background-radius: 6;
     -fx-cursor: hand;
-    -fx-padding: 8px 16px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 2, 0, 0, 1);
 }
 
 .secondary-button:hover {
-    -fx-background-color: #839192;
-}
-
-.action-button {
-    -fx-background-color: #3498db;
-    -fx-text-fill: white;
-    -fx-font-size: 14px;
-    -fx-background-radius: 4px;
-    -fx-border-radius: 4px;
-    -fx-cursor: hand;
-    -fx-padding: 8px 16px;
-}
-
-.action-button:hover {
-    -fx-background-color: #2980b9;
+    -fx-background-color: #7f8c8d;
 }
 
 .danger-button {
     -fx-background-color: #e74c3c;
     -fx-text-fill: white;
     -fx-font-size: 14px;
-    -fx-background-radius: 4px;
-    -fx-border-radius: 4px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 20 10 20;
+    -fx-background-radius: 6;
     -fx-cursor: hand;
-    -fx-padding: 8px 16px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 2, 0, 0, 1);
 }
 
 .danger-button:hover {
     -fx-background-color: #c0392b;
 }
 
-/* ===== TABLE STYLES ===== */
-.data-table {
-    -fx-background-color: white;
-    -fx-border-color: #bdc3c7;
-    -fx-border-width: 1px;
-    -fx-border-radius: 4px;
-}
-
-.data-table .column-header {
-    -fx-background-color: #ecf0f1;
+/* Success and Error Styling */
+.success-text {
+    -fx-text-fill: #27ae60;
     -fx-font-weight: bold;
-    -fx-text-fill: #2c3e50;
 }
 
-.data-table .table-row-cell:selected {
-    -fx-background-color: #3498db;
-    -fx-text-fill: white;
+.error-text {
+    -fx-text-fill: #e74c3c;
+    -fx-font-weight: bold;
 }
 
-.data-table .table-row-cell:hover {
-    -fx-background-color: #ecf0f1;
+.warning-text {
+    -fx-text-fill: #f39c12;
+    -fx-font-weight: bold;
 }
 
-/* ===== FORM STYLES ===== */
-.form-grid {
-    -fx-background-color: white;
-    -fx-padding: 20px;
-    -fx-border-color: #bdc3c7;
-    -fx-border-width: 1px;
-    -fx-border-radius: 4px;
+/* Loading and Status Indicators */
+.loading-indicator {
+    -fx-text-fill: #3498db;
+    -fx-font-style: italic;
 }
 
-.filter-bar {
-    -fx-background-color: #ecf0f1;
-    -fx-padding: 10px;
-    -fx-border-radius: 4px;
+.status-active {
+    -fx-text-fill: #27ae60;
+    -fx-font-weight: bold;
 }
 
-/* ===== ACTIVITY STYLES ===== */
-.activity-section {
-    -fx-background-color: white;
-    -fx-border-color: #bdc3c7;
-    -fx-border-width: 1px;
-    -fx-border-radius: 4px;
+.status-inactive {
+    -fx-text-fill: #95a5a6;
+    -fx-font-weight: bold;
 }
 
-.activity-list {
-    -fx-background-color: white;
-}
+/* Responsive spacing */
+.spacing-small { -fx-spacing: 5; }
+.spacing-medium { -fx-spacing: 10; }
+.spacing-large { -fx-spacing: 15; }
+.spacing-xlarge { -fx-spacing: 20; }
 
-.activity-list .list-cell {
-    -fx-padding: 8px;
-    -fx-border-color: #ecf0f1;
-    -fx-border-width: 0 0 1px 0;
-}
-
-.activity-list .list-cell:selected {
-    -fx-background-color: #3498db;
-    -fx-text-fill: white;
-}
-
-/* ===== NUTRITION CARDS ===== */
-.nutrition-cards {
-    -fx-padding: 10px;
-}
-
-.stats-cards {
-    -fx-padding: 10px;
-}
-
-.overview-cards {
-    -fx-padding: 10px;
-}
-
-/* ===== ALERTS SECTION ===== */
-.alerts-section {
-    -fx-background-color: white;
-    -fx-border-color: #bdc3c7;
-    -fx-border-width: 1px;
-    -fx-border-radius: 4px;
-}
-
-/* ===== REPORTS STYLES ===== */
-.reports-scroll {
-    -fx-background-color: #f4f4f4;
-}
-
-.reports-content {
-    -fx-background-color: #f4f4f4;
-    -fx-padding: 20px;
-}
-
-.summary-grid {
-    -fx-padding: 10px;
-}
-
-.health-section {
-    -fx-background-color: white;
-    -fx-border-color: #bdc3c7;
-    -fx-border-width: 1px;
-    -fx-border-radius: 4px;
-    -fx-padding: 15px;
-}
-
-.nutrition-summary {
-    -fx-background-color: white;
-    -fx-border-color: #bdc3c7;
-    -fx-border-width: 1px;
-    -fx-border-radius: 4px;
-    -fx-padding: 15px;
-}
-
-.beneficiary-stats {
-    -fx-padding: 10px;
-}
-
-.beneficiary-section {
-    -fx-background-color: white;
-    -fx-border-color: #bdc3c7;
-    -fx-border-width: 1px;
-    -fx-border-radius: 4px;
-}
-
-.inventory-section {
-    -fx-background-color: white;
-    -fx-border-color: #bdc3c7;
-    -fx-border-width: 1px;
-    -fx-border-radius: 4px;
-}
+.padding-small { -fx-padding: 5; }
+.padding-medium { -fx-padding: 10; }
+.padding-large { -fx-padding: 15; }
+.padding-xlarge { -fx-padding: 20; }
