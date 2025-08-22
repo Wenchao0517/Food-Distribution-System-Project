@@ -1,196 +1,144 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<TabPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fooddistribution.controller.FoodManagementController" stylesheets="@../css/styles.css">
+<TabPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="com.fooddistribution.controller.FoodManagementController"
+         stylesheets="@../css/styles.css"
+         styleClass="fill-space" VBox.vgrow="ALWAYS" HBox.hgrow="ALWAYS">
     <tabs>
-        <Tab closable="false" text="Food Inventory">
+        <Tab text="Food Inventory" closable="false">
             <content>
-                <VBox spacing="15.0">
-                    <children>
-                        <Label styleClass="page-title" text="Food Inventory Management" />
+                <VBox styleClass="responsive-vbox,fill-space" spacing="10" VBox.vgrow="ALWAYS">
+
+                    <!-- Header Section -->
+                    <VBox styleClass="grow-priority-low" spacing="10">
+                        <Label text="Food Inventory Management" styleClass="form-title" />
 
                         <!-- Filter Controls -->
-                        <HBox alignment="CENTER_LEFT" spacing="10.0">
-                            <children>
-                                <Label text="Filter by:" />
-                                <ComboBox fx:id="typeFilterCombo" onAction="#filterTable" prefWidth="120.0" />
-                                <ComboBox fx:id="expiryFilterCombo" onAction="#filterTable" prefWidth="120.0" />
-                                <TextField fx:id="searchField" onKeyReleased="#searchTable" prefWidth="200.0" promptText="Search by name..." />
-                                <Button fx:id="refreshBtn" onAction="#refreshTable" text="Refresh" />
-                                <Button fx:id="detailsBtn" onAction="#showDetails" text="View Details" />
-                                <Button fx:id="deleteBtn" onAction="#deleteSelected" style="-fx-background-color: #e74c3c; -fx-text-fill: white;" text="Delete Selected" />
-                            </children>
-                            <padding>
-                                <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                            </padding>
+                        <HBox styleClass="filter-container" spacing="15" alignment="CENTER_LEFT">
+                            <Label text="Filter by:" />
+                            <ComboBox fx:id="filterTypeCombo" styleClass="filter-combo" promptText="All Types" />
+                            <ComboBox fx:id="filterLocationCombo" styleClass="filter-combo" promptText="All Locations" />
+                            <TextField fx:id="searchField" styleClass="search-field" promptText="Search by name..." />
+                            <Button fx:id="refreshButton" text="Refresh" styleClass="primary-button,table-button" onAction="#handleRefresh" />
+                            <Button fx:id="viewDetailsButton" text="View Details" styleClass="secondary-button,table-button" onAction="#handleViewDetails" />
+                            <Button fx:id="deleteSelectedButton" text="Delete Selected" styleClass="danger-button,table-button" onAction="#handleDeleteSelected" />
                         </HBox>
+                    </VBox>
 
-                        <!-- Food Table -->
-                        <TableView fx:id="foodTable" prefHeight="400.0">
+                    <!-- Table Section - This grows to fill available space -->
+                    <VBox styleClass="responsive-table-container,grow-priority-high" VBox.vgrow="ALWAYS">
+                        <TableView fx:id="foodInventoryTable" styleClass="fill-space" VBox.vgrow="ALWAYS" HBox.hgrow="ALWAYS">
                             <columns>
-                                <TableColumn fx:id="nameColumn" prefWidth="150.0" text="Name" />
-                                <TableColumn fx:id="typeColumn" prefWidth="100.0" text="Type" />
-                                <TableColumn fx:id="quantityColumn" prefWidth="80.0" text="Quantity" />
-                                <TableColumn fx:id="unitColumn" prefWidth="60.0" text="Unit" />
-                                <TableColumn fx:id="caloriesColumn" prefWidth="100.0" text="Calories/Unit" />
-                                <TableColumn fx:id="statusColumn" prefWidth="120.0" text="Status" />
+                                <TableColumn fx:id="nameColumn" text="Name" prefWidth="200" minWidth="150" />
+                                <TableColumn fx:id="typeColumn" text="Type" prefWidth="150" minWidth="100" />
+                                <TableColumn fx:id="quantityColumn" text="Quantity" prefWidth="100" minWidth="80" />
+                                <TableColumn fx:id="unitColumn" text="Unit" prefWidth="80" minWidth="60" />
+                                <TableColumn fx:id="caloriesColumn" text="Calories/Unit" prefWidth="120" minWidth="100" />
+                                <TableColumn fx:id="statusColumn" text="Status" prefWidth="120" minWidth="100" />
                             </columns>
                         </TableView>
-                    </children>
-                    <padding>
-                        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                    </padding>
+                    </VBox>
+
                 </VBox>
             </content>
         </Tab>
 
-        <Tab closable="false" text="Add New Food">
+        <Tab text="Add New Food" closable="false">
             <content>
-                <VBox alignment="TOP_CENTER" spacing="15.0">
-                    <children>
-                        <Label styleClass="page-title" text="Add New Food Item" />
+                <ScrollPane styleClass="fill-space" fitToWidth="true" fitToHeight="true">
+                    <content>
+                        <VBox styleClass="form-container,responsive-vbox" spacing="20" maxWidth="600" alignment="CENTER">
 
-                        <GridPane hgap="10.0" vgap="15.0">
-                            <columnConstraints>
-                                <ColumnConstraints hgrow="NEVER" minWidth="10.0" prefWidth="150.0" />
-                                <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" prefWidth="200.0" />
-                            </columnConstraints>
-                            <children>
-                                <Label text="Food Name:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                                <TextField fx:id="nameField" prefWidth="200.0" promptText="Enter food name" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                            <Label text="Add New Food Item" styleClass="form-title" />
 
-                                <Label text="Quantity:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                                <TextField fx:id="quantityField" prefWidth="200.0" promptText="Enter quantity" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                            <VBox spacing="15">
+                                <VBox spacing="5">
+                                    <Label text="Food Name:" styleClass="form-label" />
+                                    <TextField fx:id="foodNameField" styleClass="fill-width" promptText="Enter food name" />
+                                </VBox>
 
-                                <Label text="Unit:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-                                <ComboBox fx:id="unitCombo" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                                <VBox spacing="5">
+                                    <Label text="Food Type:" styleClass="form-label" />
+                                    <ComboBox fx:id="foodTypeCombo" styleClass="fill-width" promptText="Select food type" />
+                                </VBox>
 
-                                <Label text="Calories per Unit:" GridPane.columnIndex="0" GridPane.rowIndex="3" />
-                                <TextField fx:id="caloriesField" prefWidth="200.0" promptText="Calories per unit" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-
-                                <Label text="Protein (g):" GridPane.columnIndex="0" GridPane.rowIndex="4" />
-                                <TextField fx:id="proteinField" prefWidth="200.0" promptText="Protein (g)" GridPane.columnIndex="1" GridPane.rowIndex="4" />
-
-                                <Label text="Carbohydrates (g):" GridPane.columnIndex="0" GridPane.rowIndex="5" />
-                                <TextField fx:id="carbsField" prefWidth="200.0" promptText="Carbs (g)" GridPane.columnIndex="1" GridPane.rowIndex="5" />
-
-                                <Label text="Fat (g):" GridPane.columnIndex="0" GridPane.rowIndex="6" />
-                                <TextField fx:id="fatField" prefWidth="200.0" promptText="Fat (g)" GridPane.columnIndex="1" GridPane.rowIndex="6" />
-
-                                <Label text="Food Type:" GridPane.columnIndex="0" GridPane.rowIndex="7" />
-                                <HBox spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="7">
-                                    <children>
-                                        <RadioButton fx:id="perishableRadio" mnemonicParsing="false" onAction="#toggleFoodType" selected="true" text="Perishable">
-                                            <toggleGroup>
-                                                <ToggleGroup fx:id="foodTypeGroup" />
-                                            </toggleGroup>
-                                        </RadioButton>
-                                        <RadioButton fx:id="nonPerishableRadio" mnemonicParsing="false" onAction="#toggleFoodType" text="Non-Perishable" toggleGroup="$foodTypeGroup" />
-                                    </children>
+                                <HBox spacing="15">
+                                    <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                        <Label text="Quantity:" styleClass="form-label" />
+                                        <TextField fx:id="quantityField" styleClass="fill-width" promptText="Enter quantity" />
+                                    </VBox>
+                                    <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                        <Label text="Unit:" styleClass="form-label" />
+                                        <ComboBox fx:id="unitCombo" styleClass="fill-width" promptText="Select unit" />
+                                    </VBox>
                                 </HBox>
 
-                                <Label text="Expiry Date:" GridPane.columnIndex="0" GridPane.rowIndex="8" />
-                                <DatePicker fx:id="expiryDatePicker" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+                                <VBox spacing="5">
+                                    <Label text="Calories per Unit:" styleClass="form-label" />
+                                    <TextField fx:id="caloriesField" styleClass="fill-width" promptText="Enter calories per unit" />
+                                </VBox>
 
-                                <Label text="Shelf Life:" GridPane.columnIndex="0" GridPane.rowIndex="9" />
-                                <TextField fx:id="shelfLifeField" disable="true" prefWidth="200.0" promptText="e.g., 2 years, 6 months" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+                                <VBox spacing="5">
+                                    <Label text="Expiry Date:" styleClass="form-label" />
+                                    <DatePicker fx:id="expiryDatePicker" styleClass="fill-width" />
+                                </VBox>
 
-                                <Label text="Storage Requirements:" GridPane.columnIndex="0" GridPane.rowIndex="10" />
-                                <TextField fx:id="storageField" prefWidth="200.0" promptText="Storage requirements" text="Refrigerated" GridPane.columnIndex="1" GridPane.rowIndex="10" />
+                                <VBox spacing="5">
+                                    <Label text="Storage Location:" styleClass="form-label" />
+                                    <ComboBox fx:id="locationCombo" styleClass="fill-width" promptText="Select storage location" />
+                                </VBox>
 
-                                <HBox spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="11">
-                                    <children>
-                                        <Button fx:id="addButton" onAction="#addFood" style="-fx-background-color: #27ae60; -fx-text-fill: white;" text="Add Food Item" />
-                                        <Button fx:id="clearButton" onAction="#clearForm" style="-fx-background-color: #95a5a6; -fx-text-fill: white;" text="Clear Form" />
-                                    </children>
-                                </HBox>
-                            </children>
-                            <padding>
-                                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                            </padding>
-                        </GridPane>
-                    </children>
-                    <padding>
-                        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                    </padding>
-                </VBox>
+                                <VBox spacing="5">
+                                    <Label text="Notes:" styleClass="form-label" />
+                                    <TextArea fx:id="notesArea" styleClass="fill-width" prefRowCount="3" promptText="Additional notes (optional)" />
+                                </VBox>
+                            </VBox>
+
+                            <HBox spacing="15" alignment="CENTER">
+                                <Button fx:id="addFoodButton" text="Add Food Item" styleClass="primary-button" onAction="#handleAddFood" />
+                                <Button fx:id="clearFormButton" text="Clear Form" styleClass="secondary-button" onAction="#handleClearForm" />
+                            </HBox>
+
+                        </VBox>
+                    </content>
+                </ScrollPane>
             </content>
         </Tab>
 
-        <Tab closable="false" text="Nutritional Analysis">
+        <Tab text="Nutritional Analysis" closable="false">
             <content>
-                <VBox spacing="15.0">
-                    <children>
-                        <Label styleClass="page-title" text="Nutritional Analysis" />
+                <VBox styleClass="responsive-vbox,fill-space" spacing="15" VBox.vgrow="ALWAYS">
 
-                        <!-- Summary Cards -->
-                        <HBox alignment="CENTER" spacing="15.0">
-                            <children>
-                                <VBox alignment="CENTER" prefHeight="100.0" prefWidth="150.0" spacing="8.0" style="-fx-background-color: #e74c3c; -fx-background-radius: 8px;">
-                                    <children>
-                                        <Label fx:id="totalCaloriesLabel" style="-fx-font-size: 18px; -fx-text-fill: white; -fx-font-weight: bold;" text="0" />
-                                        <Label alignment="CENTER" style="-fx-font-size: 10px; -fx-text-fill: white;" text="Total Calories" wrapText="true" />
-                                    </children>
-                                    <padding>
-                                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
-                                    </padding>
-                                </VBox>
-
-                                <VBox alignment="CENTER" prefHeight="100.0" prefWidth="150.0" spacing="8.0" style="-fx-background-color: #3498db; -fx-background-radius: 8px;">
-                                    <children>
-                                        <Label fx:id="totalProteinLabel" style="-fx-font-size: 18px; -fx-text-fill: white; -fx-font-weight: bold;" text="0 g" />
-                                        <Label alignment="CENTER" style="-fx-font-size: 10px; -fx-text-fill: white;" text="Total Protein" wrapText="true" />
-                                    </children>
-                                    <padding>
-                                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
-                                    </padding>
-                                </VBox>
-
-                                <VBox alignment="CENTER" prefHeight="100.0" prefWidth="150.0" spacing="8.0" style="-fx-background-color: #f39c12; -fx-background-radius: 8px;">
-                                    <children>
-                                        <Label fx:id="totalCarbsLabel" style="-fx-font-size: 18px; -fx-text-fill: white; -fx-font-weight: bold;" text="0 g" />
-                                        <Label alignment="CENTER" style="-fx-font-size: 10px; -fx-text-fill: white;" text="Total Carbs" wrapText="true" />
-                                    </children>
-                                    <padding>
-                                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
-                                    </padding>
-                                </VBox>
-
-                                <VBox alignment="CENTER" prefHeight="100.0" prefWidth="150.0" spacing="8.0" style="-fx-background-color: #9b59b6; -fx-background-radius: 8px;">
-                                    <children>
-                                        <Label fx:id="totalFatLabel" style="-fx-font-size: 18px; -fx-text-fill: white; -fx-font-weight: bold;" text="0 g" />
-                                        <Label alignment="CENTER" style="-fx-font-size: 10px; -fx-text-fill: white;" text="Total Fat" wrapText="true" />
-                                    </children>
-                                    <padding>
-                                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
-                                    </padding>
-                                </VBox>
-                            </children>
-                            <padding>
-                                <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                            </padding>
+                    <!-- Analysis Header -->
+                    <VBox styleClass="grow-priority-low" spacing="10">
+                        <Label text="Nutritional Analysis" styleClass="form-title" />
+                        <HBox styleClass="filter-container" spacing="15" alignment="CENTER_LEFT">
+                            <Label text="Analyze by:" />
+                            <ComboBox fx:id="analysisTypeCombo" styleClass="filter-combo" promptText="Select analysis type" />
+                            <Button fx:id="generateAnalysisButton" text="Generate Analysis" styleClass="primary-button,table-button" onAction="#handleGenerateAnalysis" />
+                            <Button fx:id="exportAnalysisButton" text="Export Report" styleClass="secondary-button,table-button" onAction="#handleExportAnalysis" />
                         </HBox>
+                    </VBox>
 
-                        <!-- Nutrition Table -->
-                        <TableView fx:id="nutritionTable" prefHeight="300.0">
+                    <!-- Analysis Results Table -->
+                    <VBox styleClass="responsive-table-container,grow-priority-high" VBox.vgrow="ALWAYS">
+                        <TableView fx:id="nutritionalAnalysisTable" styleClass="fill-space" VBox.vgrow="ALWAYS" HBox.hgrow="ALWAYS">
                             <columns>
-                                <TableColumn fx:id="nutritionNameColumn" prefWidth="150.0" text="Food Name" />
-                                <TableColumn fx:id="nutritionQuantityColumn" prefWidth="80.0" text="Quantity" />
-                                <TableColumn fx:id="nutritionTotalCaloriesColumn" prefWidth="100.0" text="Total Calories" />
-                                <TableColumn fx:id="nutritionProteinColumn" prefWidth="120.0" text="Protein (per unit)" />
-                                <TableColumn fx:id="nutritionCarbsColumn" prefWidth="120.0" text="Carbs (per unit)" />
-                                <TableColumn fx:id="nutritionFatColumn" prefWidth="120.0" text="Fat (per unit)" />
+                                <TableColumn fx:id="analysisFoodColumn" text="Food Item" prefWidth="200" minWidth="150" />
+                                <TableColumn fx:id="analysisQuantityColumn" text="Quantity" prefWidth="100" minWidth="80" />
+                                <TableColumn fx:id="analysisTotalCaloriesColumn" text="Total Calories" prefWidth="120" minWidth="100" />
+                                <TableColumn fx:id="analysisNutritionalValueColumn" text="Nutritional Value" prefWidth="150" minWidth="120" />
+                                <TableColumn fx:id="analysisRecommendationColumn" text="Recommendation" prefWidth="200" minWidth="150" />
                             </columns>
                         </TableView>
-                    </children>
-                    <padding>
-                        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                    </padding>
+                    </VBox>
+
                 </VBox>
             </content>
         </Tab>
+
     </tabs>
 </TabPane>
