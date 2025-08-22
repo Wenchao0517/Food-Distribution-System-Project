@@ -1,93 +1,112 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
 
-<ScrollPane fitToWidth="true" xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fooddistribution.controller.DashboardController" stylesheets="@../css/styles.css">
+<ScrollPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.fooddistribution.controller.DashboardController"
+            stylesheets="@../css/styles.css"
+            styleClass="fill-space"
+            fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED">
+
     <content>
-        <VBox alignment="TOP_CENTER" spacing="20.0" styleClass="dashboard-content">
-            <children>
-                <Label styleClass="page-title" text="System Dashboard" />
+        <VBox styleClass="dashboard-container,responsive-vbox" spacing="0" fillWidth="true">
 
-                <!-- Overview Cards -->
-                <HBox alignment="CENTER" spacing="15.0" styleClass="overview-cards">
-                    <children>
-                        <VBox alignment="CENTER" prefHeight="120.0" prefWidth="180.0" spacing="10.0" styleClass="card, card-blue">
-                            <children>
-                                <Label fx:id="totalFoodLabel" styleClass="card-value" text="0" />
-                                <Label alignment="CENTER" styleClass="card-title" text="Total Food Items" wrapText="true" />
-                            </children>
-                            <padding>
-                                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                            </padding>
-                        </VBox>
+            <!-- Dashboard Header -->
+            <VBox alignment="CENTER" spacing="5" styleClass="grow-priority-low">
+                <Label text="Food Distribution Management System" styleClass="dashboard-title" />
+                <Label text="Supporting UN Sustainable Development Goal 2: Zero Hunger" styleClass="dashboard-subtitle" />
+                <Label text="System Dashboard" styleClass="activity-title" />
+            </VBox>
 
-                        <VBox alignment="CENTER" prefHeight="120.0" prefWidth="180.0" spacing="10.0" styleClass="card, card-green">
-                            <children>
-                                <Label fx:id="distributedLabel" styleClass="card-value" text="0" />
-                                <Label alignment="CENTER" styleClass="card-title" text="Items Distributed" wrapText="true" />
-                            </children>
-                            <padding>
-                                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                            </padding>
-                        </VBox>
+            <!-- Stats Cards Grid -->
+            <GridPane styleClass="stats-grid" alignment="CENTER">
+                <columnConstraints>
+                    <ColumnConstraints hgrow="SOMETIMES" minWidth="200" prefWidth="250" />
+                    <ColumnConstraints hgrow="SOMETIMES" minWidth="200" prefWidth="250" />
+                    <ColumnConstraints hgrow="SOMETIMES" minWidth="200" prefWidth="250" />
+                    <ColumnConstraints hgrow="SOMETIMES" minWidth="200" prefWidth="250" />
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints vgrow="SOMETIMES" />
+                </rowConstraints>
 
-                        <VBox alignment="CENTER" prefHeight="120.0" prefWidth="180.0" spacing="10.0" styleClass="card, card-red">
-                            <children>
-                                <Label fx:id="foodBanksLabel" styleClass="card-value" text="0" />
-                                <Label alignment="CENTER" styleClass="card-title" text="Food Banks" wrapText="true" />
-                            </children>
-                            <padding>
-                                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                            </padding>
-                        </VBox>
-
-                        <VBox alignment="CENTER" prefHeight="120.0" prefWidth="180.0" spacing="10.0" styleClass="card, card-orange">
-                            <children>
-                                <Label fx:id="centersLabel" styleClass="card-value" text="0" />
-                                <Label alignment="CENTER" styleClass="card-title" text="Distribution Centers" wrapText="true" />
-                            </children>
-                            <padding>
-                                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                            </padding>
-                        </VBox>
-                    </children>
-                    <padding>
-                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                    </padding>
-                </HBox>
-
-                <Separator styleClass="section-separator" />
-
-                <!-- Recent Activity Section -->
-                <VBox alignment="TOP_LEFT" spacing="10.0" styleClass="activity-section">
-                    <children>
-                        <Label styleClass="section-title" text="Recent Distribution Activity" />
-                        <ListView fx:id="activityListView" prefHeight="200.0" styleClass="activity-list" />
-                    </children>
-                    <padding>
-                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                    </padding>
+                <!-- Total Food Items Card -->
+                <VBox styleClass="stats-card,stats-card-primary" alignment="CENTER" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                    <Label fx:id="totalFoodItemsLabel" text="276" styleClass="stats-number" />
+                    <Label text="Total Food Items" styleClass="stats-label" />
                 </VBox>
 
-                <Separator styleClass="section-separator" />
-
-                <!-- Alerts Section -->
-                <VBox alignment="TOP_LEFT" spacing="10.0" styleClass="alerts-section">
-                    <children>
-                        <Label styleClass="alerts-title" text="System Alerts" />
-                        <VBox fx:id="alertsContainer" spacing="5.0" />
-                    </children>
-                    <padding>
-                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                    </padding>
+                <!-- Items Distributed Card -->
+                <VBox styleClass="stats-card,stats-card-success" alignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                    <Label fx:id="itemsDistributedLabel" text="45" styleClass="stats-number" />
+                    <Label text="Items Distributed" styleClass="stats-label" />
                 </VBox>
-            </children>
-            <padding>
-                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-            </padding>
+
+                <!-- Food Banks Card -->
+                <VBox styleClass="stats-card,stats-card-warning" alignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                    <Label fx:id="foodBanksLabel" text="4" styleClass="stats-number" />
+                    <Label text="Food Banks" styleClass="stats-label" />
+                </VBox>
+
+                <!-- Distribution Centers Card -->
+                <VBox styleClass="stats-card,stats-card-danger" alignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="0">
+                    <Label fx:id="distributionCentersLabel" text="3" styleClass="stats-number" />
+                    <Label text="Distribution Centers" styleClass="stats-label" />
+                </VBox>
+            </GridPane>
+
+            <!-- Recent Activity Section -->
+            <VBox styleClass="activity-section,grow-priority-high" VBox.vgrow="ALWAYS">
+                <Label text="Recent Distribution Activity" styleClass="activity-title" />
+
+                <VBox spacing="10">
+                    <Label fx:id="recentActivityLabel" text="2 items expiring within 7 days" styleClass="activity-text" />
+
+                    <!-- Enhanced Activity Table -->
+                    <VBox styleClass="responsive-table-container" VBox.vgrow="ALWAYS" minHeight="250">
+                        <TableView fx:id="recentActivityTable" styleClass="fill-space" VBox.vgrow="ALWAYS" HBox.hgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="activityDateColumn" text="Date" prefWidth="120" minWidth="100" />
+                                <TableColumn fx:id="activityTypeColumn" text="Activity Type" prefWidth="150" minWidth="120" />
+                                <TableColumn fx:id="activityItemColumn" text="Food Item" prefWidth="200" minWidth="150" />
+                                <TableColumn fx:id="activityQuantityColumn" text="Quantity" prefWidth="100" minWidth="80" />
+                                <TableColumn fx:id="activityLocationColumn" text="Location" prefWidth="180" minWidth="150" />
+                                <TableColumn fx:id="activityStatusColumn" text="Status" prefWidth="120" minWidth="100" />
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </VBox>
+            </VBox>
+
+            <!-- Current Inventory Status Section -->
+            <VBox styleClass="activity-section,grow-priority-high" VBox.vgrow="ALWAYS">
+                <Label text="Current Inventory Status" styleClass="activity-title" />
+
+                <VBox styleClass="responsive-table-container" VBox.vgrow="ALWAYS" minHeight="200">
+                    <TableView fx:id="inventoryStatusTable" styleClass="fill-space" VBox.vgrow="ALWAYS" HBox.hgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="locationColumn" text="Location" prefWidth="200" minWidth="150" />
+                            <TableColumn fx:id="typeColumn" text="Type" prefWidth="150" minWidth="120" />
+                            <TableColumn fx:id="totalItemsColumn" text="Total Items" prefWidth="120" minWidth="100" />
+                            <TableColumn fx:id="capacityColumn" text="Capacity Usage" prefWidth="150" minWidth="120" />
+                            <TableColumn fx:id="capacityBarColumn" text="Usage %" prefWidth="120" minWidth="100" />
+                        </columns>
+                    </TableView>
+                </VBox>
+            </VBox>
+
+            <!-- System Alerts Section -->
+            <VBox styleClass="alerts-section,grow-priority-low">
+                <Label text="System Alerts" styleClass="alerts-title" />
+                <VBox fx:id="alertsContainer" spacing="10">
+                    <!-- Alert items will be added dynamically -->
+                    <HBox styleClass="alert-item,alert-warning">
+                        <Label fx:id="warningAlertLabel" text="WARNING: 1 food item expiring within 3 days" styleClass="alert-text" />
+                    </HBox>
+                </VBox>
+            </VBox>
+
         </VBox>
     </content>
 </ScrollPane>
